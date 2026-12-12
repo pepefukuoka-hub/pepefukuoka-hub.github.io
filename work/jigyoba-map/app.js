@@ -148,6 +148,7 @@ function openForm(s) {
   for (const c of $('#monthsBox').querySelectorAll('input')) c.checked = (editing.months ?? []).includes(+c.value);
   $('#monthsBox').hidden = form.freq.value !== 'custom';
   formPos = hasPos(editing) ? { lat: editing.lat, lng: editing.lng } : null;
+  lastAddr = editing.addr ?? '';
   paintFormPos();
   $('#del').hidden = !s;
   form.hidden = false;
@@ -159,8 +160,29 @@ $('#add').addEventListener('click', () => openForm(null));
 $('#cancel').addEventListener('click', () => { form.hidden = true; editing = null; picking = null; $('.pickbar')?.remove(); });
 $('#pick').addEventListener('click', () => startPick('site'));
 $('#geo').addEventListener('click', async () => { const p = await geocode(form.addr.value); if (p) { formPos = p; paintFormPos(); map.setView([p.lat, p.lng], 15); } });
-form.addEventListener('submit', (e) => {
+// 住所を入れ終わったら（欄から出たら）、自動で位置を出す
+let lastAddr = '';
+form.addr.addEventListener('change', async () => {
+  const a = form.addr.value.trim();
+  if (!a || a === lastAddr) return;
+  lastAddr = a;
+  const p = await geocode(a, true);
+  if (p && form.addr.value.trim() === a) { formPos = p; paintFormPos(); map.setView([p.lat, p.lng], 15); }
+});
+// 今いる場所（現地で登録するとき）。住所が空なら、位置から住所も入れる
+$('#here').addEventListener('click', () => {
+  if (!navigator.geolocation) { toast('この端末では現在地が使えません'); return; }
+  toast('現在地を調べています…');
+  navigator.geolocation.getCurrentPosition(async (g) => {
+    formPos = { lat: +g.coords.latitude.toFixed(6), lng: +g.coords.longitude.toFixed(6) };
+    paintFormPos(); map.setView([formPos.lat, formPos.lng], 16);
+    if (!form.addr.value.trim()) { const a = await reverse(formPos); if (a) { form.addr.value = a; lastAddr = a; } }
+    toast('今いる場所にしました');
+  }, () => toast('現在地を取れませんでした（位置情報の許可を確かめてください）'), { enableHighAccuracy: true, timeout: 15000 });
+});
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!formPos && form.addr.value.trim()) { const p = await geocode(form.addr.value, true); if (p) formPos = p; }
   const s = editing.id ? editing : { id: uid() };
   for (const k of ['name', 'addr', 'kva', 'factor', 'tel', 'memo']) s[k] = form[k].value.trim();
   s.freq = form.freq.value; s.annual = form.annual.value; s.stay = +form.stay.value || 0;
@@ -178,18 +200,60 @@ $('#del').addEventListener('click', () => {
 });
 
 // 住所 → 位置（国土地理院の住所検索）
-async function geocode(q) {
+async function geocode(q, quiet = false) {
   q = (q || '').trim();
-  if (!q) { toast('住所を入れてください'); return null; }
+  if (!q) { if (!quiet) toast('住所を入れてください'); return null; }
   try {
     const r = await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q));
     const j = await r.json();
-    if (!j.length) { toast('見つかりませんでした。番地を省くか、地図をタップして指定してください'); return null; }
+    if (!j.length) { toast('住所が見つかりませんでした。番地を省くか、地図をタップして指定してください'); return null; }
     const [lng, lat] = j[0].geometry.coordinates;
     toast(`「${j[0].properties.title}」の位置にしました`);
     return { lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
   } catch { toast('住所の検索に失敗しました（電波を確かめるか、地図をタップして指定）'); return null; }
 }
+// 位置 → 住所（国土地理院の逆ジオコーダ。市区町村名は地理院地図の市区町村コード表 muni.js から）
+let muniLoad = null;
+function loadMuni() {
+  muniLoad = muniLoad || new Promise((ok) => {
+    window.GSI = window.GSI || {};
+    const sc = document.createElement('script');
+    sc.src = 'https://maps.gsi.go.jp/js/muni.js';
+    sc.onload = () => ok(window.GSI.MUNI_ARRAY || {}); sc.onerror = () => ok({});
+    document.head.append(sc);
+  });
+  return muniLoad;
+}
+async function reverse(p) {
+  try {
+    const [r, muni] = await Promise.all([fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${p.lat}&lon=${p.lng}`).then((x) => x.json()), loadMuni()]);
+    const res = r.results; if (!res) return '';
+    const m = (muni[String(+res.muniCd)] || '').split(',');   // 「県コード,県名,市区町村コード,市区町村名」
+    return `${m[1] || ''}${(m[3] || '').replace(/\s/g, '')}${res.lv01Nm && res.lv01Nm !== '－' ? res.lv01Nm : ''}`;
+  } catch { return ''; }
+}
+
+// ---- まとめて登録（Excel の2列をそのまま貼る） ----
+$('#bulkOpen').addEventListener('click', () => { $('#bulk').hidden = false; form.hidden = true; $('#bulkText').focus(); });
+$('#bulkClose').addEventListener('click', () => { $('#bulk').hidden = true; });
+$('#bulkGo').addEventListener('click', async () => {
+  const rows = $('#bulkText').value.split(/\r?\n/).map((l) => l.split(/\t|,|，/).map((x) => x.trim())).filter((c) => c[0]);
+  if (!rows.length) { toast('名前と住所を貼ってください'); return; }
+  const btn = $('#bulkGo'); btn.disabled = true;
+  let ok = 0, ng = [];
+  for (const [k, [name, ...rest]] of rows.entries()) {
+    const addr = rest.join(' ').trim();
+    $('#bulkMsg').textContent = `${k + 1} / ${rows.length}：${name}`;
+    const s = { id: uid(), name, addr, freq: '1', annual: '', stay: 60, months: [] };
+    if (addr) { const p = await geocode(addr, true); if (p) { s.lat = p.lat; s.lng = p.lng; ok++; } else ng.push(name); } else ng.push(name);
+    D.sites.push(s); save();
+    await new Promise((r) => setTimeout(r, 250));   // 検索の相手に負担をかけないよう、少し間をあける
+  }
+  btn.disabled = false;
+  $('#bulkMsg').textContent = `${rows.length} か所を登録（位置が出た ${ok}）。${ng.length ? `位置が出なかった：${ng.join('、')}（編集で住所を直すか、地図で指定）` : ''}点検の間隔は「毎月」にしてあるので、編集で直してください。`;
+  $('#bulkText').value = '';
+  route = null; paintList(); draw(true);
+});
 
 // ---- ルート ----
 function optimize(pts, oneway) {

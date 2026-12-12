@@ -94,16 +94,25 @@
     <section class="tab" id="tab-sites">
       <div class="row">
         <button class="b main" id="add">＋ 事業場を登録</button>
+        <button class="b" id="bulkOpen">まとめて登録</button>
         <button class="b" id="selDue">今月の点検を選ぶ</button>
         <button class="b" id="selNone">選択を外す</button>
       </div>
       <p class="hint">チェックした事業場を「ルート」で回る順に並べます。左にオレンジの線があるのは、選んだ月が点検月の事業場です。</p>
+      <div id="bulk" hidden>
+        <h2>まとめて登録</h2>
+        <p class="hint">1行に1か所、「名前」と「住所」を、タブ（Excel からそのまま貼れます）かカンマで区切って貼ってください。住所から位置を自動で出して登録します。</p>
+        <textarea id="bulkText" rows="7" style="width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px" placeholder="〇〇工場	岡山県倉敷市…&#10;△△病院	岡山県岡山市北区…"></textarea>
+        <div class="row"><button class="b main" id="bulkGo">位置を出して登録</button><button class="b" id="bulkClose">やめる</button></div>
+        <p class="hint" id="bulkMsg"></p>
+      </div>
       <div id="list"></div>
       <form id="form" hidden>
         <h2 id="formTitle">事業場を登録</h2>
         <label>名前（例：〇〇工場）<input name="name" required></label>
-        <label>住所<input name="addr" placeholder="岡山県倉敷市…"></label>
+        <label>住所（入れると位置を自動で出します）<input name="addr" placeholder="岡山県倉敷市…"></label>
         <div class="row">
+          <button type="button" class="b" id="here">📍 今いる場所</button>
           <button type="button" class="b" id="geo">住所から位置を出す</button>
           <button type="button" class="b" id="pick">地図をタップして指定</button>
         </div>
