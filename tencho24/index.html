@@ -98,6 +98,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn:disabled{opacity:.35}
 #toasts{position:absolute;top:118px;left:8px;right:8px;z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}
 .toast{pointer-events:auto;background:rgba(36,40,49,.93);border:1px solid #444b5a;border-radius:10px;padding:4px 9px;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:tin .25s ease}
+.toast.qr{display:block;-webkit-line-clamp:unset;border-color:#06c755;background:#1e222a}
+.toast .qt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.toast .qb{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.toast .qb button{background:#f1f3f5;color:#1b1d22;border:0;border-radius:9px;padding:5px 8px;font-size:12px;font-weight:600}
+.toast .qb button.op{background:transparent;color:#9fe0b9;border:1px solid #2f5a45}
 .toast small{display:inline;margin-right:6px;color:var(--line-green);font-size:11px;font-weight:700}
 .toast.alert small{color:#ff8d82}
 @keyframes tin{from{transform:translateY(-10px);opacity:0}}
@@ -310,11 +315,22 @@ function absT(){ return (S.day||0)*2000+S.t; }
 function log(text){ S.log.push(hm(S.t)+'  '+text); if(S.log.length>30) S.log.shift(); renderLog(); }
 function toast(title, text, opts={}){
   const el=document.createElement('div'); el.className='toast'+(opts.alert?' alert':'');
-  el.innerHTML=`<small>${title}</small>${text}`;
+  // 返事を選べる連絡は、通知からそのまま返せる（つなぐを開かなくていい）
+  const ch = opts.chat && S.chats[opts.chat] ? S.chats[opts.chat].choices : [];
+  if(ch.length && S.phase==='work'){
+    el.classList.add('qr');
+    el.innerHTML=`<div class="qt"><small>${title}</small>${text}</div><div class="qb"></div>`;
+    const qb=el.querySelector('.qb');
+    ch.forEach(o=>{ const b=document.createElement('button'); b.textContent=o.label; b.onclick=e=>{ e.stopPropagation();
+      if(!S.chats[opts.chat].choices.includes(o)) { el.remove(); return; }
+      S.chats[opts.chat].msgs.forEach(m=>m.seen=true); ACT[o.act](o.arg); renderBadge(); el.remove(); }; qb.appendChild(b); });
+    const op=document.createElement('button'); op.className='op'; op.textContent='開く'; op.onclick=e=>{ e.stopPropagation(); openPhone(opts.chat); el.remove(); }; qb.appendChild(op);
+  } else el.innerHTML=`<small>${title}</small>${text}`;
   if(opts.chat) el.onclick=()=>{openPhone(opts.chat); el.remove();};
   $('toasts').appendChild(el);
-  setTimeout(()=>el.remove(), opts.ms||4500);
-  while($('toasts').children.length>2) $('toasts').firstChild.remove();
+  setTimeout(()=>el.remove(), el.classList.contains('qr')?15000:(opts.ms||4500));
+  // 増えすぎたら、返事のいらない通知から消す
+  while($('toasts').children.length>2){ const k=[...$('toasts').children].find(x=>!x.classList.contains('qr'))||$('toasts').firstChild; k.remove(); }
 }
 function applyEff(e){
   if(!e) return '';
