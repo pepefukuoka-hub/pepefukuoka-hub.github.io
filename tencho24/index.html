@@ -54,13 +54,27 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pip{position:absolute;z-index:2;border:2px solid rgba(255,255,255,.75);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.5);cursor:pointer}
 #pip span{position:absolute;left:4px;top:2px;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
 #talkBtn{position:absolute;right:14px;bottom:122px;z-index:2;max-width:150px;background:#2f5fb3;color:#fff;border:0;border-radius:14px;padding:7px 10px;font-size:12px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.4)}
-#talk{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(24,27,34,.96);border:1px solid #5a6378;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
-#talk .tw small{color:var(--muted);font-size:11px}
-#talk .tl2{font-size:15px;margin:6px 0 8px;color:#ffd9d4}
+#talk{position:absolute;left:6px;right:6px;bottom:6px;z-index:4;background:#f5f6f8;color:#1b1d22;border-radius:16px;padding:10px 12px 12px;box-shadow:0 8px 24px rgba(0,0,0,.6);max-height:72%;display:flex;flex-direction:column}
+#talk[hidden]{display:none}
+#talk .tw{display:flex;align-items:baseline;gap:8px;padding-bottom:6px;border-bottom:1px solid #dfe2e6}
+#talk .tw b{font-size:15px}
+#talk .tw small{color:#6b717d;font-size:11px}
+#talk .tx{margin-left:auto;background:none;border:0;font-size:16px;color:#6b717d;padding:0 4px}
+#talk .cv{overflow:auto;padding:6px 0;flex:1;min-height:0}
+#talk .ln{display:flex;margin:6px 0;gap:6px;align-items:flex-end}
+#talk .ln .av{width:30px;height:30px;font-size:13px;flex:none}
+#talk .ln .nm{font-size:11px;color:#6b717d;margin:0 0 2px 4px}
+#talk .ln .bub{background:#fff;border:1px solid #e1e4e8;border-radius:14px;padding:7px 11px;font-size:15px;line-height:1.45;max-width:260px}
+#talk .ln.them .bub{border-top-left-radius:4px}
+#talk .ln.me{justify-content:flex-end}
+#talk .ln.me .bub{background:#8de055;border-color:#8de055;border-top-right-radius:4px}
+#talk .ln.note{justify-content:center;font-size:11px;color:#fff;background:#6b717d;border-radius:10px;padding:2px 10px;width:max-content;max-width:100%;margin:6px auto}
+#talk .hint{font-size:11px;color:#6b717d;margin:2px 0 5px}
 #talk .tb{display:flex;flex-wrap:wrap;gap:6px}
-#talk .tb button{background:#2f3542;border:1px solid #444b5a;border-radius:10px;padding:7px 9px;font-size:13px}
-#talk .tb button small{display:block;font-size:10px;color:#ffb3ab}
-#talk .tb button.x{background:transparent}
+#talk .tb button{background:#fff;border:1px solid #cfd4da;color:#1b1d22;border-radius:12px;padding:8px 11px;font-size:14px}
+#talk .tb button small{display:block;font-size:10px;color:#c63d33}
+#talk .tb button.x{background:transparent;color:#6b717d}
+#talk .tb button.main{flex:1;background:#1b1d22;color:#fff;border-color:#1b1d22;font-weight:700}
 #call.visit{top:auto;height:auto;max-height:62%;background:rgba(20,22,27,.95);border-top:3px solid #c63d33;padding:14px 16px 18px;border-radius:16px 16px 0 0}
 #call.visit .cav{display:none}
 #call.visit h2{font-size:17px;margin:0;color:#ff8d82}
@@ -1059,40 +1073,65 @@ function greetLine(a){
   return pick([GRUMBLE[a.sid]||'…何ですか', '…何ですか。今手離せないんですけど', 'はい？（目を合わせない）', '店長、それ今じゃないとダメですか', '人、足りてないの分かってます？', b||'はぁ…何ですか']);
 }
 let talkTo=null;
+// 会話は、吹き出しを上から順に並べて読めるようにする（話している間は時間を止めて、2人に寄る）
+function talkLines(a, lines){
+  const s=SID[a.sid];
+  return lines.map(l=> l.who==='me'
+    ? `<div class="ln me"><div class="bub">${l.text}</div></div>`
+    : l.who==='note' ? `<div class="ln note">${l.text}</div>`
+    : `<div class="ln them"><span class="av" style="background:${s.col}">${s.name[0]}</span><div><div class="nm">${s.name}</div><div class="bub">${l.text}</div></div></div>`).join('');
+}
+function talkHead(a){ const s=SID[a.sid];
+  return `<div class="tw"><b>${s.full}</b><small>${TYPE_JP[s.type]}・いまは${AREA_JP[a.area]}・信頼 ${Math.round(S.trust[a.sid])}</small><button class="tx" id="talkX">✕</button></div>`; }
 function openTalk(a){
   if(!a || !W) return;
   talkTo=a; pauseSim(true);
   const s=SID[a.sid], line=greetLine(a);
+  a.talkLog=[{who:'them', text:line}];
   const P2=$('talk');
-  const areaBtns=['kitchen','hall','wash'].filter(ar=>ar!==a.area).map(ar=>`<button data-t="area" data-ar="${ar}">「${AREA_JP[ar]}に入って」${s.sk[ar]?'':'<small>慣れていない</small>'}</button>`).join('');
-  P2.innerHTML=`<div class="tw"><b style="color:${s.col}">${s.full}</b> <small>${TYPE_JP[s.type]}・${AREA_JP[a.area]}・信頼${Math.round(S.trust[a.sid])}</small></div>
-    <div class="tl2">「${line}」</div>
-    <div class="tb">${areaBtns}<button data-t="care">「大丈夫？無理しないでね」</button><button data-t="rush">「もうちょっと急いで」</button><button data-t="x" class="x">（やっぱりいい）</button></div>`;
+  const areaBtns=['kitchen','hall','wash'].filter(ar=>ar!==a.area).map(ar=>`<button data-t="area" data-ar="${ar}">${AREA_JP[ar]}に入って${s.sk[ar]?'':'<small>慣れていない</small>'}</button>`).join('');
+  P2.innerHTML=`${talkHead(a)}<div class="cv">${talkLines(a,a.talkLog)}</div>
+    <div class="hint">なんて言う？</div>
+    <div class="tb">${areaBtns}<button data-t="care">大丈夫？無理しないでね</button><button data-t="rush">もうちょっと急いで</button><button data-t="x" class="x">やっぱりいい</button></div>`;
   P2.hidden=false;
-  P2.querySelectorAll('button').forEach(b=>b.onclick=()=>talkChoose(b.dataset.t,b.dataset.ar));
+  P2.querySelectorAll('.tb button').forEach(b=>b.onclick=()=>talkChoose(b.dataset.t,b.dataset.ar));
+  $('talkX').onclick=closeTalk;
 }
+function closeTalk(){ $('talk').hidden=true; talkTo=null; pauseSim(false); }
 function talkChoose(t, ar){
-  const a=talkTo, s=SID[a.sid]; $('talk').hidden=true; talkTo=null; pauseSim(false);
-  if(!a || !W.agents.includes(a)) return;
-  const tr=S.trust[a.sid], busy=busyLevel()>=3;
+  const a=talkTo;
+  if(t==='x' || !a || !W.agents.includes(a)) return closeTalk();
+  const s=SID[a.sid], tr=S.trust[a.sid], busy=busyLevel()>=3, tr0=tr;
   W.talked=W.talked||{};
+  let my='', r='', mt0=S.mental;
   if(t==='area'){
     const was=a.area; a.area=ar; release(a); a.task=null; a.act=null; a.think=0;
-    const r = busy ? `…わかりました。でも${AREA_JP[was]}、回らなくなりますよ` : tr<45 ? 'はぁ、またですか。…行きますけど' : '…はい';
-    staffSay(a,r); if(busy) applyEff({trust:{[a.sid]:-1}});
-    log(`${s.name}さんに「${AREA_JP[ar]}に入って」と頼んだ。「${r}」`);
+    my=`${AREA_JP[ar]}に入ってもらえる？`;
+    r = busy ? `…わかりました。でも${AREA_JP[was]}、回らなくなりますよ` : tr<45 ? 'はぁ、またですか。…行きますけど' : '…はい';
+    if(busy) applyEff({trust:{[a.sid]:-1}});
+    log(`${s.name}さんに「${AREA_JP[ar]}に入って」と頼んだ`);
   } else if(t==='care'){
-    const k=a.sid+S.day;
-    let r, e={};
+    const k=a.sid+S.day; let e={};
+    my='大丈夫？無理しないでね';
     if(W.talked[k]){ r='さっきも聞きましたよね。それより手伝ってください'; e={trust:{[a.sid]:-1}}; }
     else if(tr<45){ r=pick(['大丈夫に見えます？','…別に。店長に言っても変わらないんで']); e={mental:-1}; }
     else if(tr<70){ r=pick(['…まあ。店長こそ、寝てます？','大丈夫じゃないですけど、やるしかないんで']); e={trust:{[a.sid]:1}}; }
     else { r='ありがとうございます。店長も倒れないでくださいね'; e={trust:{[a.sid]:2}, mental:1}; }
-    W.talked[k]=1; staffSay(a,r); applyEff(e); log(`${s.name}さんに声をかけた。「${r}」`);
+    W.talked[k]=1; applyEff(e); log(`${s.name}さんに声をかけた`);
   } else if(t==='rush'){
-    const r = tr<50 ? 'は？これ以上ムリです。店長がやればいいじゃないですか' : 'やってますって！…はい、急ぎます';
-    a.rush=W.tgs+600; staffSay(a,r); applyEff({trust:{[a.sid]:tr<50?-4:-2}}); log(`${s.name}さんを急かした。「${r}」`);
+    my='ごめん、もうちょっと急いでもらえる？';
+    r = tr<50 ? 'は？これ以上ムリです。店長がやればいいじゃないですか' : 'やってますって！…はい、急ぎます';
+    a.rush=W.tgs+600; applyEff({trust:{[a.sid]:tr<50?-4:-2}}); log(`${s.name}さんを急かした（10分だけ速くなる）`);
   }
+  staffSay(a,r,5);
+  const dT=Math.round(S.trust[a.sid]-tr0), dM=Math.round(S.mental-mt0);
+  const note=[dT?`${s.name}さんの信頼 ${dT>0?'+':''}${dT}`:'', dM?`メンタル ${dM>0?'+':''}${dM}`:'', t==='rush'?'10分だけ作業が速くなる':'', t==='area'?`${AREA_JP[ar]}に移った`:''].filter(Boolean).join('　');
+  a.talkLog.push({who:'me',text:my},{who:'them',text:r});
+  if(note) a.talkLog.push({who:'note',text:note});
+  const P2=$('talk');
+  P2.innerHTML=`${talkHead(a)}<div class="cv">${talkLines(a,a.talkLog)}</div><div class="tb"><button class="main" id="talkEnd">仕事に戻る</button></div>`;
+  $('talkX').onclick=closeTalk; $('talkEnd').onclick=closeTalk;
+  const cv=P2.querySelector('.cv'); cv.scrollTop=cv.scrollHeight;
 }
 // ときどき、ぼやく（忙しいほど増える）
 let mutterT=8;
@@ -1876,7 +1915,7 @@ function label(text,x,y,z,cls=''){
 }
 
 /* ---------- 毎フレーム ---------- */
-let lastR=0, capSig='';
+let lastR=0, capSig='', talkShift=0;
 function render3D(){
   const now=performance.now(), dt=Math.min(0.1,(now-lastR)/1000||0.016); lastR=now;
   const tt=now/1000;
@@ -1956,20 +1995,25 @@ function render3D(){
     mgrRingPip.visible=true; mgrRingPip.position.set(m.x,0.06,m.z);
   } else trail.count=0;
   // カメラ
-  if(cam.mode==='follow' && m){ cam.tx+=(m.x-cam.tx)*Math.min(1,dt*8); cam.tz+=(m.z-cam.tz)*Math.min(1,dt*8); }
+  if(cam.mode==='follow' && m){ const fx=talkTo?(m.x+talkTo.x)/2:m.x, fz=talkTo?(m.z+talkTo.z)/2:m.z; cam.tx+=(fx-cam.tx)*Math.min(1,dt*8); cam.tz+=(fz-cam.tz)*Math.min(1,dt*8); }   // 話している間は2人を、少し上に寄せて映す
   const t0=Math.tan(camera.fov*Math.PI/360);
-  const d = cam.mode==='all' ? Math.max(13.5/(t0*camera.aspect), 9.5/t0)*1.12 : cam.dist;
+  const d = cam.mode==='all' ? Math.max(13.5/(t0*camera.aspect), 9.5/t0)*1.12 : talkTo ? Math.min(cam.dist,6) : cam.dist;
   const yaw = cam.mode==='all'?0:cam.yaw, pitch=cam.mode==='all'?1.2:cam.pitch;
   const cx=cam.mode==='all'?0:cam.tx, cz=cam.mode==='all'?-0.6:cam.tz;
   tmpV.set(cx+Math.sin(yaw)*Math.cos(pitch)*d, Math.sin(pitch)*d, cz+Math.cos(yaw)*Math.cos(pitch)*d);
   camPos.lerp(tmpV,Math.min(1,dt*6)); camLook.lerp(tmpV.set(cx,0.6,cz),Math.min(1,dt*6));
   camera.position.copy(camPos); camera.lookAt(camLook);
   sun.position.set(cx-7,18,cz+9); sun.target.position.set(cx,0,cz); sun.target.updateMatrixWorld();
+  // 話している間は、下の会話の欄に隠れないよう、2人を画面の上のほうへずらす
+  { const Hh=view.clientHeight, Ww=view.clientWidth, P2=$('talk');
+    const want = talkTo && !P2.hidden ? Math.max(0, Hh/2 - P2.offsetTop/2) : 0;
+    talkShift += (want-talkShift)*Math.min(1,dt*6);
+    if(talkShift>0.5) camera.setViewOffset(Ww,Hh,0,talkShift,Ww,Hh); else if(camera.view && camera.view.enabled) camera.clearViewOffset(); }
   renderer.setViewport(0,0,view.clientWidth,view.clientHeight);
   renderer.render(scene,camera);
   // 全体の小窓（左上）：店のどこにいるか。人は色の点で出す
   const pip=$('pip');
-  if(m && S.phase==='work' && cam.mode==='follow'){
+  if(m && S.phase==='work' && cam.mode==='follow' && !talkTo){
     const Wv=view.clientWidth, Hv=view.clientHeight, pw=Math.round(Math.min(190,Wv*0.36)), ph=Math.round(pw*0.68);
     const top=$('nowCap').hidden?8:$('nowCap').offsetTop+$('nowCap').offsetHeight+6, left=8;
     pip.hidden=false; pip.style.cssText=`left:${left}px;top:${top}px;width:${pw}px;height:${ph}px`;
@@ -1984,7 +2028,7 @@ function render3D(){
   } else pip.hidden=true;
   // 字幕「いま：〜」
   const cap=$('nowCap');
-  if(m && S.phase==='work'){
+  if(m && S.phase==='work' && !talkTo){
     let main, sub='', bar=-1;
     if(m.act){ const j=m.act.job; main=`いま：${j.label}`; bar=Math.min(1,m.act.t/m.act.dur); sub= j.kind==='rest'?'歩くと休憩をやめる':j.kind==='office'?'歩くと中断。少しずつ減っていく':'歩くと中断'; }
     else if(m.carry){ main=`いま：${m.carry.name}${m.carry.table?`（${m.carry.table}番卓）`:''}を持っている`; sub=goal?`→ ${goal.why}（黄色い矢印）`:''; }
