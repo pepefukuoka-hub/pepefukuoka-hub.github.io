@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#14161b">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="../icons/tencho24.svg">
+<title>24時間店長（試作版・1週間）</title>
+<style>
+:root{--bg:#14161b;--panel:#1d2027;--panel2:#252932;--fg:#e8eaee;--muted:#8d94a3;--line:#323743;
+--ok:#3fb27f;--warn:#e0a83a;--bad:#e2574c;--hp:#e2574c;--mt:#6c8cff;--ev:#e0a83a;--tr:#3fb27f;--line-green:#06c755}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative}
+/* 上の帯 */
+#top{padding:8px 10px 6px;background:var(--panel);border-bottom:1px solid var(--line)}
+#clockrow{display:flex;align-items:center;gap:8px}
+#date{font-size:13px;color:var(--muted)}
+#clock{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#speed{margin-left:auto;display:flex;gap:4px}
+#speed button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:13px}
+#speed button.on{background:#3a4050;border-color:#5a6378}
+#gauges{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin-top:6px}
+.g{display:flex;align-items:center;gap:6px;font-size:12px}
+.g b{width:5.2em;font-weight:500;color:var(--muted);white-space:nowrap}
+.g .bar{flex:1;height:8px;background:#0e1014;border-radius:4px;overflow:hidden}
+.g .bar i{display:block;height:100%;border-radius:4px;transition:width .4s}
+.g span{width:2em;text-align:right;font-variant-numeric:tabular-nums}
+/* 見取り図 */
+#map{flex:1;min-height:0;padding:8px;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr .62fr;gap:6px}
+.area{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 7px;overflow:hidden;text-align:left;display:flex;flex-direction:column;gap:3px}
+.area.here{border-color:#f2f3f5;box-shadow:0 0 0 2px rgba(255,255,255,.15) inset}
+.area h3{margin:0;font-size:13px;display:flex;align-items:center;gap:4px}
+.area h3 em{font-style:normal;font-size:11px;color:var(--muted);font-weight:400;margin-left:auto}
+.area .chips{display:flex;flex-wrap:wrap;gap:3px}
+.chip{font-size:11px;background:#2d323d;border-radius:6px;padding:0 5px;line-height:18px}
+.chip.hs{background:#3b3252}.chip.sub{background:#24453a}.chip.miss{background:transparent;border:1px dashed var(--bad);color:var(--bad)}
+.load{margin-top:auto;height:6px;background:#0e1014;border-radius:3px;overflow:hidden}
+.load i{display:block;height:100%;transition:width .4s,background .4s}
+.area .st{font-size:11px;color:var(--muted)}
+.mgr{position:absolute;right:6px;bottom:14px;font-size:11px;background:#f2f3f5;color:#14161b;border-radius:10px;padding:1px 7px;font-weight:700}
+#a-office{grid-column:1;grid-row:1}
+#a-kitchen{grid-column:2/4;grid-row:1}
+#a-wash{grid-column:1;grid-row:2}
+#a-hall{grid-column:2/4;grid-row:2/4}
+#a-rest{grid-column:1;grid-row:3}
+#tables{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:4px 0}
+#tables i{aspect-ratio:1.4;border-radius:4px;background:#2a2e38}
+#tables i.on{background:#c9a86a}
+#entry{grid-column:1/4;grid-row:4;display:flex;gap:6px;align-items:stretch}
+#entry .box{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:12px;color:var(--muted);overflow:hidden}
+#entry .box b{color:var(--fg);font-weight:600}
+/* 下の帯 */
+#bottom{padding:6px 10px 8px;background:var(--panel);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
+#log{flex:1;min-width:0;font-size:12px;color:var(--muted);height:54px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#log div:last-child{color:var(--fg)}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.btn.main{background:#e8eaee;color:#14161b;border-color:#e8eaee;font-weight:700}
+.btn.danger{border-color:var(--bad);color:#ffb3ab}
+.btn:disabled{opacity:.35}
+#phoneBtn{position:relative;background:var(--line-green);border:0;color:#fff;border-radius:14px;width:54px;height:54px;font-size:12px;font-weight:700;line-height:1.1}
+#phoneBtn .badge,.row .badge{position:absolute;top:-5px;right:-5px;background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;line-height:18px;min-width:18px;text-align:center}
+#leaveBtn{height:54px}
+/* トースト */
+#toasts{position:absolute;top:104px;left:8px;right:8px;z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{pointer-events:auto;background:rgba(36,40,49,.97);border:1px solid #444b5a;border-radius:12px;padding:8px 10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:tin .25s ease}
+.toast small{display:block;color:var(--line-green);font-size:11px;font-weight:700}
+.toast.alert small{color:var(--bad)}
+@keyframes tin{from{transform:translateY(-10px);opacity:0}}
+/* 重ねる画面 */
+.layer{position:absolute;inset:0;z-index:50;display:none;flex-direction:column;background:var(--bg)}
+.layer.show{display:flex}
+/* つなぐ（LINE風） */
+#phone{background:#f5f6f8;color:#1b1d22;z-index:60}
+#phone header{background:#2b2f38;color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px}
+#phone header b{font-size:16px}
+#phone header .x{margin-left:auto;background:none;border:0;color:#fff;font-size:15px}
+#phone header .bk{background:none;border:0;color:#fff;font-size:20px;padding:0 6px 0 0}
+#plist{flex:1;overflow:auto;background:#fff}
+.row{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #eceef1;background:#fff;width:100%;border-left:0;border-right:0;border-top:0;text-align:left;color:#1b1d22}
+.av{position:relative;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex:none}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-size:14px}
+.row .tx span{display:block;font-size:12px;color:#7b818d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row time{font-size:11px;color:#9aa0ab;align-self:flex-start;margin-top:2px}
+#pchat{flex:1;overflow:auto;background:#8aa4c8;padding:10px 10px 4px;display:none}
+.msg{display:flex;gap:6px;margin:6px 0;align-items:flex-end}
+.msg .bub{max-width:72%;background:#fff;border-radius:16px;padding:7px 11px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.msg .who{font-size:11px;color:#1d2a3d;margin:0 0 2px 4px}
+.msg .meta{font-size:10px;color:#1d2a3d;line-height:1.2;text-align:right;white-space:nowrap}
+.msg.me{justify-content:flex-end}
+.msg.me .bub{background:#8de055}
+.msg.sys{justify-content:center}
+.msg.sys .bub{background:rgba(0,0,0,.25);color:#fff;font-size:11px;padding:3px 10px}
+.msg .av{width:32px;height:32px;font-size:12px}
+#pact{display:none;background:#fff;border-top:1px solid #dfe2e6;padding:8px;max-height:46%;overflow:auto}
+#pact button{display:block;width:100%;text-align:left;background:#f1f3f5;border:1px solid #dfe2e6;border-radius:12px;padding:9px 12px;margin:4px 0;font-size:14px;color:#1b1d22}
+#pact button:disabled{opacity:.4}
+#pact .hint{font-size:12px;color:#7b818d;padding:2px 4px}
+/* 電話 */
+#call{z-index:70;background:linear-gradient(#2a2f3a,#14161b);align-items:center;justify-content:flex-start;padding:40px 20px 24px;overflow:auto}
+#call .cav{width:96px;height:96px;font-size:34px;margin-top:10px}
+#call h2{margin:12px 0 0;font-size:22px}
+#call .sub{color:var(--muted);font-size:13px}
+#call .talk{margin:20px 0 10px;background:rgba(255,255,255,.06);border-radius:14px;padding:12px 14px;width:100%;font-size:15px;white-space:pre-wrap;min-height:60px}
+#call .ch{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:auto}
+#call .ch button{background:#2f3542;border:1px solid #444b5a;border-radius:14px;padding:12px;text-align:left;font-size:15px}
+#call .ch button.ans{background:#2f9e58;border-color:#2f9e58;text-align:center;font-weight:700}
+#call .ch button.dec{background:#c24b40;border-color:#c24b40;text-align:center;font-weight:700}
+/* カード画面（朝・夜・休日・結果） */
+#card{padding:18px 16px;overflow:auto}
+#card h2{margin:4px 0 2px;font-size:22px}
+#card .when{color:var(--muted);font-size:13px}
+#card p{margin:8px 0}
+#card .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+#card .box h4{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:500}
+#card table{width:100%;border-collapse:collapse;font-size:13px}
+#card td{padding:3px 0;border-bottom:1px solid var(--line)}
+#card td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#card .acts{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-bottom:20px}
+#card .acts .btn{padding:12px;text-align:left}
+#card .acts .btn.main{text-align:center}
+.sign{color:#ffb3ab}
+.plus{color:var(--ok)}.minus{color:var(--bad)}
+.help{background:#1e2a24;border:1px solid #2f5a45;border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0}
+.help a{color:#8fe3b7}
+.shift{font-size:12px}
+.shift td{white-space:nowrap}
+.tl{position:relative;height:12px;background:#0e1014;border-radius:3px;min-width:120px}
+.tl i{position:absolute;top:0;bottom:0;background:#56627a;border-radius:3px}
+.tl i.x{background:transparent;border:1px dashed var(--bad)}
+.tl i.s{background:#3f8a6b}
+.title-hero{font-size:30px;font-weight:800;letter-spacing:.04em;margin:30px 0 4px}
+.dim{color:var(--muted);font-size:13px}
+#tired{position:absolute;inset:0;pointer-events:none;z-index:30;box-shadow:inset 0 0 0 0 rgba(0,0,0,0);transition:box-shadow 1s}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div id="clockrow">
+      <div><div id="date">-</div><div id="clock">--:--</div></div>
+      <div id="speed">
+        <button data-s="0">⏸</button><button data-s="1" class="on">1倍</button><button data-s="2">2倍</button><button data-s="4">4倍</button>
+      </div>
+    </div>
+    <div id="gauges">
+      <div class="g"><b>体力</b><div class="bar"><i id="gHp" style="background:var(--hp)"></i></div><span id="vHp"></span></div>
+      <div class="g"><b>メンタル</b><div class="bar"><i id="gMt" style="background:var(--mt)"></i></div><span id="vMt"></span></div>
+      <div class="g"><b>上司の評価</b><div class="bar"><i id="gEv" style="background:var(--ev)"></i></div><span id="vEv"></span></div>
+      <div class="g"><b>スタッフ信頼</b><div class="bar"><i id="gTr" style="background:var(--tr)"></i></div><span id="vTr"></span></div>
+    </div>
+  </div>
+
+  <div id="map">
+    <button class="area" id="a-office" data-a="office"></button>
+    <button class="area" id="a-kitchen" data-a="kitchen"></button>
+    <button class="area" id="a-wash" data-a="wash"></button>
+    <button class="area" id="a-hall" data-a="hall"></button>
+    <button class="area" id="a-rest" data-a="rest"></button>
+    <div id="entry">
+      <div class="box" id="sales"></div>
+      <div class="box" id="ot"></div>
+      <button class="btn" id="shiftBtn" style="font-size:12px">シフト表</button>
+    </div>
+  </div>
+
+  <div id="bottom">
+    <div id="log"></div>
+    <button class="btn" id="leaveBtn" disabled>退勤</button>
+    <button id="phoneBtn">つなぐ<span class="badge" id="pBadge" style="display:none"></span></button>
+  </div>
+
+  <div id="toasts"></div>
+  <div id="tired"></div>
+
+  <!-- つなぐ（LINE風の連絡アプリ） -->
+  <div class="layer" id="phone">
+    <header><button class="bk" id="pBack" style="display:none">‹</button><b id="pTitle">つなぐ</b><button class="x" id="pClose">閉じる</button></header>
+    <div id="plist"></div>
+    <div id="pchat"></div>
+    <div id="pact"></div>
+  </div>
+
+  <!-- 電話 -->
+  <div class="layer" id="call"></div>
+
+  <!-- 朝・夜・休日・結果 -->
+  <div class="layer" id="card"></div>
+</div>
+
+<script>
+'use strict';
+/* ================= データ ================= */
+const AREAS = {
+  office:{name:'事務所', drain:0.05},
+  kitchen:{name:'厨房', drain:0.15},
+  hall:{name:'ホール・レジ', drain:0.13},
+  wash:{name:'洗い場', drain:0.12},
+  rest:{name:'休憩室', drain:-0.18},
+};
+const WORK = {hall:2.65, kitchen:2.4, wash:1.3};   // 客1人あたりの仕事量
+const MGR_SKILL = 1.3;
+
+// 型: hs=高校生 uni=大学生 part=パート free=フリーター
+const STAFF = [
+  {id:'tanaka',   name:'田中',   full:'田中 美和',   type:'part', age:44, sk:{hall:1.3}, trust:66, col:'#d98a5f', memo:'ホールの柱。頼みやすいが、小学生の子どもが2人'},
+  {id:'suzuki',   name:'鈴木',   full:'鈴木 和子',   type:'part', age:58, sk:{kitchen:1.4,wash:1.0}, trust:52, col:'#b9785c', memo:'厨房のベテラン。前の店長より長くいる。頭が上がらない'},
+  {id:'takahashi',name:'高橋',   full:'高橋 翔',     type:'free', age:27, sk:{kitchen:1.2,hall:1.0}, trust:58, col:'#5f8fd9', memo:'夕方から閉店前まで。なんでもできるが、頼まれすぎて少し疲れている'},
+  {id:'sato',     name:'佐藤',   full:'佐藤 結衣',   type:'hs',   age:16, sk:{hall:0.8}, trust:48, col:'#c65fd9', memo:'高1。寝坊が多い'},
+  {id:'ito',      name:'伊藤',   full:'伊藤 蓮',     type:'hs',   age:17, sk:{wash:0.9,hall:0.7}, trust:40, col:'#8f5fd9', memo:'高2。口数が少ない。最近元気がない'},
+  {id:'watanabe', name:'渡辺',   full:'渡辺 大輝',   type:'uni',  age:20, sk:{kitchen:1.0}, trust:45, col:'#5fbfd9', memo:'大学2年。急に休む'},
+  {id:'nakamura', name:'中村',   full:'中村 さくら', type:'uni',  age:21, sk:{hall:1.0}, trust:60, col:'#d95f8a', memo:'大学3年。しっかり者。就活が始まる'},
+  {id:'kobayashi',name:'小林',   full:'小林 健',     type:'uni',  age:19, sk:{wash:0.9,kitchen:0.7}, trust:50, col:'#5fd9a6', memo:'大学1年。入って2か月'},
+  {id:'kato',     name:'加藤',   full:'加藤 修',     type:'part', age:62, sk:{wash:1.0}, trust:72, col:'#9aa35f', memo:'定年後のパート。穏やか。何かと助けてくれる'},
+  {id:'yoshida',  name:'吉田',   full:'吉田 真由美', type:'part', age:39, sk:{kitchen:1.1,hall:0.9}, trust:55, col:'#d9b95f', memo:'厨房。発注も手伝ってくれる'},
+  {id:'yamada',   name:'山田',   full:'山田 隼人',   type:'free', age:31, sk:{kitchen:1.2}, trust:50, col:'#6f7fa3', memo:'深夜の厨房。無口'},
+  {id:'matsumoto',name:'松本',   full:'松本 リン',   type:'free', age:23, sk:{hall:1.0,kitchen:0.9}, trust:57, col:'#5fd96a', memo:'留学から就職した。日本語が上手。夕方から深夜前まで'},
+  {id:'inoue',    name:'井上',   full:'井上 美咲',   type:'hs',   age:16, sk:{hall:0.7}, trust:52, col:'#e07fb5', memo:'高1。入って3週間'},
+  {id:'kimura',   name:'木村',   full:'木村 陽介',   type:'uni',  age:22, sk:{kitchen:1.0,wash:0.9}, trust:54, col:'#5f9fd9', memo:'大学4年。卒論がある'},
+  {id:'hayashi',  name:'林',     full:'林 さとみ',   type:'part', age:47, sk:{hall:1.1}, trust:58, col:'#d9795f', memo:'昼のホール。17時に必ず帰る（介護）'},
+  {id:'saito',    name:'斎藤',   full:'斎藤 拓海',   type:'free', age:25, sk:{hall:1.0,kitchen:1.0}, trust:50, col:'#7f8fbf', memo:'深夜のホール。バンドをやっている'},
+];
+const SID = Object.fromEntries(STAFF.map(s=>[s.id,s]));
+const TYPE_JP = {hs:'高校生',uni:'大学生',part:'パート',free:'フリーター'};
+
+const DAYS = [null,
+  {md:'4/12', dow:'月', type:'work', mult:1.0},
+  {md:'4/13', dow:'火', type:'work', mult:1.0},
+  {md:'4/14', dow:'水', type:'work', mult:1.05},
+  {md:'4/15', dow:'木', type:'off'},
+  {md:'4/16', dow:'金', type:'work', mult:1.1, dinner:1.25},
+  {md:'4/17', dow:'土', type:'work', mult:1.35},
+  {md:'4/18', dow:'日', type:'work', mult:1.4},
+];
+const WORK_START = 9*60, WORK_END = 18*60;
+
+function shiftsFor(d){
+  const E = (sid,area,s,e,extra)=>Object.assign({sid,area,s:s*60,e:e*60,status:'sched'},extra||{});
+  const L = [
+    E('suzuki','kitchen',9,15), E('yoshida','kitchen',10,16), E('takahashi','kitchen',15,24),
+    E('tanaka','hall',9,15), E('hayashi','hall',11,17), E('matsumoto','hall',15,24),
+    E('kato','wash',10,15),
+    E('yamada','kitchen',22,33), E('saito','hall',22,33),
+  ];
+  // 夕方の学生
+  const eve = {
+    1:[['watanabe','kitchen'],['nakamura','hall'],['inoue','hall'],['kobayashi','wash']],
+    2:[['kimura','kitchen'],['sato','hall'],['inoue','hall'],['kobayashi','wash']],
+    3:[['watanabe','kitchen'],['nakamura','hall'],['sato','hall'],['ito','wash']],
+    5:[['watanabe','kitchen'],['nakamura','hall'],['inoue','hall'],['kobayashi','wash'],['kimura','kitchen']],
+    6:[['kimura','kitchen'],['nakamura','hall'],['sato','hall'],['ito','wash'],['watanabe','kitchen']],
+    7:[['kimura','kitchen'],['nakamura','hall'],['inoue','hall'],['kobayashi','wash'],['watanabe','kitchen']],
+  }[d]||[];
+  eve.forEach(([sid,a])=>L.push(E(sid,a,17,22)));
+  if(d===6||d===7){ // 週末の昼の増員
+    L.push(E('kimura','kitchen',10,16)); L.push(E('nakamura','hall',10,16)); L.push(E('kobayashi','wash',11,17));
+    if(S.flags.cut){ // 上司の指示で夕方を1人削った
+      const i = L.findIndex(x=>x.area==='hall'&&x.s===17*60); if(i>=0) L.splice(i,1);
+    }
+  }
+  // 台本: 2日目 佐藤が来ない、6日目 伊藤が来ない（バックレ）
+  if(d===2) L.forEach(x=>{if(x.sid==='sato') x.noshow='late';});
+  if(d===6) L.forEach(x=>{if(x.sid==='ito') x.noshow='quit';});
+  return L.filter(x=>!(S.quit||[]).includes(x.sid));
+}
+
+/* ================= 状態 ================= */
+let S;
+function newState(){
+  return {
+    day:1, phase:'title', t:WORK_START,
+    hp:88, mental:78, eval:50,
+    trust:Object.fromEntries(STAFF.map(s=>[s.id,s.trust])),
+    loc:'office', busyUntil:0,
+    q:{hall:0,kitchen:0,wash:0}, acc:0, occ:0, office:100,
+    sales:0, cust:0, walk:0, complaints:0, restMin:0,
+    entries:[], gaps:[], pending:[], callout:null,
+    chats:{}, flags:{}, quit:[], log:[],
+    week:{sales:0,labor:0,ot:0,complaints:0,walk:0,days:[]},
+    speed:1, leaveT:null, offRest:1, offBlock:0,
+  };
+}
+
+/* ================= 道具 ================= */
+const $ = id=>document.getElementById(id);
+const rnd = (a,b)=>a+Math.random()*(b-a);
+const clamp = (v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const pick = a=>a[Math.floor(Math.random()*a.length)];
+function hm(t){ t=Math.round(t); const n=t>=1440; t%=1440; return (n?'翌':'')+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); }
+function hhmm(t){ return hm(t).replace('翌',''); }
+const yen = n=>'¥'+Math.round(n).toLocaleString();
+const avgTrust = ()=>Math.round(STAFF.filter(s=>!S.quit.includes(s.id)).reduce((a,s)=>a+S.trust[s.id],0)/STAFF.filter(s=>!S.quit.includes(s.id)).length);
+function dayLabel(d=S.day){ const D=DAYS[d]; return D?`${D.md}（${D.dow}）  ${d}日目`:''; }
+
+function log(text, alert){
+  S.log.push(hm(S.t)+'  '+text); if(S.log.length>30) S.log.shift();
+  renderLog();
+}
+function toast(title, text, opts={}){
+  const el=document.createElement('div'); el.className='toast'+(opts.alert?' alert':'');
+  el.innerHTML=`<small>${title}</small>${text}`;
+  if(opts.chat) el.onclick=()=>{openPhone(opts.chat); el.remove();};
+  $('toasts').appendChild(el);
+  setTimeout(()=>el.remove(), opts.ms||4500);
+  while($('toasts').children.length>3) $('toasts').firstChild.remove();
+}
+
+function applyEff(e){
+  if(!e) return;
+  const sh=[];
+  if(e.hp){S.hp=clamp(S.hp+e.hp); sh.push(`体力${e.hp>0?'+':''}${Math.round(e.hp)}`);}
+  if(e.mental){S.mental=clamp(S.mental+e.mental); sh.push(`メンタル${e.mental>0?'+':''}${Math.round(e.mental)}`);}
+  if(e.eval){S.eval=clamp(S.eval+e.eval); sh.push(`評価${e.eval>0?'+':''}${e.eval}`);}
+  if(e.trust) for(const k in e.trust){ S.trust[k]=clamp(S.trust[k]+e.trust[k]); }
+  if(e.flags) Object.assign(S.flags,e.flags);
+  if(e.office) S.office+=e.office;
+  if(e.rest!=null) S.offRest=Math.max(0,S.offRest+e.rest);
+  renderTop();
+  return sh.join(' ');
+}
+
+/* ================= つなぐ（チャット） ================= */
+const CHAT_DEF = {
+  group:{name:'○○食堂 駅前店（18）', col:'#06c755', ini:'店'},
+  boss:{name:'黒田（エリアマネージャー）', col:'#3a3f4b', ini:'黒'},
+  mom:{name:'母', col:'#e48aa8', ini:'母'},
+  kenta:{name:'健太', col:'#4b8bd9', ini:'健'},
+  itomom:{name:'伊藤 蓮の母', col:'#9c8f7a', ini:'伊'},
+  store:{name:'店（固定電話）', col:'#666', ini:'店'},
+};
+function chat(id){
+  if(!S.chats[id]){
+    const st=SID[id], d=CHAT_DEF[id];
+    S.chats[id]={id, name: st? st.full : d.name, col: st? st.col : d.col, ini: st? st.name[0] : d.ini, msgs:[], choices:[], last:0};
+  }
+  return S.chats[id];
+}
+// 相手からの発言
+function say(cid, text, o={}){
+  const c=chat(cid);
+  c.msgs.push({who:o.who||'them', text, t:o.t!=null?o.t:S.t, seen:false, d:S.day});
+  c.last=absT();
+  if(o.choices) c.choices=o.choices;
+  if(!o.quiet && !(phoneOpen && curChat===cid)) toast('つなぐ ・ '+(o.who&&o.who!=='them'?SID[o.who]?.name||o.who:c.name), text.length>40?text.slice(0,40)+'…':text, {chat:cid});
+  if(phoneOpen && curChat===cid){ c.msgs.forEach(m=>m.seen=true); }
+  renderPhone(); renderBadge();
+}
+function mine(cid, text, read){
+  const c=chat(cid); c.msgs.push({who:'me', text, t:S.t, read: read||0, d:S.day}); c.last=absT(); renderPhone();
+  return c.msgs.length-1;
+}
+function sys(cid, text){ const c=chat(cid); c.msgs.push({who:'sys', text, t:S.t, d:S.day}); renderPhone(); }
+function unread(c){ return c.msgs.filter(m=>m.who!=='me'&&m.who!=='sys'&&!m.seen).length; }
+function later(delay, act, arg){ S.pending.push({at:S.t+delay, act, arg}); }
+
+// 選択肢の処理（保存できるように、文字の名前で呼ぶ）
+const ACT = {
+  // 汎用: 自分の返事 → 効果 → 相手の返事
+  reply(a){
+    const c=chat(a.cid); c.choices=[];
+    if(a.text) mine(a.cid, a.text, a.read!=null?a.read:1);
+    const sh=applyEff(a.eff); if(sh) log(`${c.name}：${sh}`);
+    if(a.then) a.then.forEach(n=>{ if(S.phase==='work') later(n.delay||rnd(2,8), n.act||'say', n.arg); else ACT[n.act||'say'](n.arg); });
+    if(a.gap!=null) S.gaps[a.gap].replied=true;
+    renderPhone();
+  },
+  say(a){ say(a.cid, a.text, {choices:a.choices, who:a.who}); if(a.eff) applyEff(a.eff); },
+  readMark(a){ const m=chat(a.cid).msgs[a.i]; if(m){ m.read=a.n; renderPhone(); } },
+  // 代打の募集（グループ）
+  recruit(a){
+    const g=S.gaps[a.gap]; if(g.covered) return;
+    g.recruited=true;
+    const i=mine('group', `【代打募集】今日 ${hhmm(Math.max(g.s,S.t+30))}〜${hhmm(g.e)} ${AREAS[g.area].name}に入れる人いませんか🙏`, 0);
+    // 既読だけ、だんだん増える
+    let n=0; for(let k=1;k<=6;k++){ n+=Math.ceil(rnd(1,3)); later(k*rnd(3,7), 'readMark', {cid:'group', i, n:Math.min(n,17)}); }
+    const cands = eligible(g).sort(()=>Math.random()-.5);
+    let who=null;
+    for(const s of cands){ if(Math.random() < (S.trust[s.id]-35)/140){ who=s; break; } }
+    if(who) later(rnd(10,35),'groupYes',{gap:a.gap, sid:who.id});
+    else later(50,'groupNone',{gap:a.gap});
+    log('グループに代打募集を出した');
+  },
+  groupYes(a){
+    const g=S.gaps[a.gap]; if(g.covered) return;
+    const s=SID[a.sid];
+    const lines={part:'私でよければ入れます。準備して行きます', free:'入れますよー。1時間後くらいになります', uni:'行けます！バイク飛ばします', hs:'入れます！'};
+    say('group', lines[s.type], {who:a.sid, choices:[
+      {label:`${s.name}さんにお願いする`, act:'cover', arg:{gap:a.gap, sid:a.sid, cid:'group', text:`${s.name}さん、ありがとうございます！お願いします🙇`}},
+    ]});
+  },
+  groupNone(a){
+    const g=S.gaps[a.gap]; if(g.covered) return;
+    log('代打募集：既読はつくが、誰も返事をしない');
+    toast('つなぐ ・ 店舗グループ','（既読はついているが、誰からも返事がない）',{chat:'group'});
+    applyEff({mental:-3});
+  },
+  // 個別に頼む
+  ask(a){
+    const g=S.gaps[a.gap]; if(g.covered) return;
+    const s=SID[a.sid]; chat(a.sid).choices=[];
+    g.asked=g.asked||{}; g.asked[a.sid]=1;
+    S.flags['ask_'+a.sid]=(S.flags['ask_'+a.sid]||0)+1;
+    const cnt=S.flags['ask_'+a.sid];
+    const i=mine(a.sid, `お疲れさまです。急で申し訳ないんだけど、今日 ${hhmm(Math.max(g.s,S.t+30))}〜${hhmm(g.e)} ${AREAS[g.area].name}に入れないかな？`, 0);
+    later(rnd(2,10),'readMark',{cid:a.sid,i,n:1});
+    const p=(S.trust[a.sid]-25)/95 - (cnt-1)*0.22;
+    applyEff({trust:{[a.sid]:-2}});
+    later(rnd(5,22), Math.random()<p?'askYes':'askNo', {gap:a.gap, sid:a.sid, cnt});
+  },
+  askYes(a){
+    const g=S.gaps[a.gap]; const s=SID[a.sid];
+    if(g.covered){ say(a.sid,'入れますよ！…あ、もう見つかりました？'); return; }
+    const L={part:'わかりました。子どもを預けてから行くので、少し遅れます', free:'いいっすよ。今から準備します', uni:'行けます。30分くらいで着きます', hs:'行けます！親に言ってから向かいます'};
+    say(a.sid, (a.cnt>1?'…またですか。まあ、いいですけど。':'')+L[s.type], {choices:[
+      {label:'ありがとう、お願いします', act:'cover', arg:{gap:a.gap, sid:a.sid, cid:a.sid, text:'本当に助かります。ありがとう！'}},
+    ]});
+  },
+  askNo(a){
+    const s=SID[a.sid];
+    const L={part:['ごめんなさい、今日は子どもの迎えがあって…','すみません、親の病院の付き添いで…'], free:['すいません、今日は別のバイトなんです','今日は無理っす、すみません'], uni:['すみません、今日はゼミの飲み会で…','明日テストなので無理です🙏'], hs:['テスト前なので、親にダメって言われました…','すみません、今日は塾です']};
+    say(a.sid, pick(L[s.type])+(a.cnt>1?'\n（何度も頼まれると、ちょっと…）':''));
+    if(a.cnt>1) applyEff({trust:{[a.sid]:-3}});
+  },
+  cover(a){
+    const g=S.gaps[a.gap]; if(g.covered){ return; }
+    const c=chat(a.cid); c.choices=[];
+    mine(a.cid, a.text, 1);
+    const arrive=Math.max(g.s, S.t+rnd(30,55));
+    S.entries.push({sid:a.sid, area:g.area, s:arrive, e:g.e, status:'sched', sub:true});
+    g.covered=true; g.by=a.sid;
+    applyEff({trust:{[a.sid]:1}, mental:3});
+    log(`代打：${SID[a.sid].name}さんが ${hhmm(arrive)} から入ってくれる`);
+    renderMap();
+  },
+  // 来ない人へ
+  where(a){ chat(a.sid).choices=[]; mine(a.sid, pick(['今どこ？','シフト入ってるけど大丈夫？','連絡ください'])); S.flags['where_'+a.sid]=(S.flags['where_'+a.sid]||0)+1; renderPhone(); },
+  lateCome(a){
+    const g=S.gaps[a.gap]; chat(a.sid).choices=[];
+    mine(a.sid, a.text, 1);
+    const arrive=S.t+rnd(25,40);
+    S.entries.push({sid:a.sid, area:g.area, s:arrive, e:g.e, status:'sched', late:true});
+    g.covered=true; g.by=a.sid; applyEff(a.eff);
+    log(`${SID[a.sid].name}さんが ${hhmm(arrive)} ごろ来る`);
+  },
+  noshowLate(a){
+    const g=S.gaps[a.gap];
+    // 既読がつく
+    chat(a.sid).msgs.forEach(m=>{ if(m.who==='me') m.read=1; });
+    say(a.sid,'すみません！！寝てました…今から行っても大丈夫ですか', {choices:[
+      {label:'急いで来て（気をつけて）', act:'lateCome', arg:{gap:a.gap, sid:a.sid, text:'わかった。急がなくていいから、気をつけて来て', eff:{trust:{[a.sid]:4}}}},
+      {label:'遅刻の理由をきつく叱る', act:'lateCome', arg:{gap:a.gap, sid:a.sid, text:'1時間以上遅刻だよ。みんなに迷惑がかかってる。すぐ来て', eff:{trust:{[a.sid]:-6}, mental:-1}}},
+      {label:'今日はもういい、と返す', act:'reply', arg:{cid:a.sid, text:'今日はもういいです。次から気をつけて', eff:{trust:{[a.sid]:-8}}}},
+    ]});
+  },
+  // 店から欠員・欠品などの続き
+};
+
+function eligible(g){
+  const working = S.entries.filter(x=>!['absent','noshow'].includes(x.status) && x.s<g.e && x.e>Math.max(g.s,S.t));
+  return STAFF.filter(s=>{
+    if(s.id===g.sid || S.quit.includes(s.id)) return false;
+    if(!s.sk[g.area]) return false;
+    if(s.type==='hs' && g.e>22*60) return false; // 18歳未満は22時以降は働けない
+    if(working.some(x=>x.sid===s.id)) return false;
+    if(['yamada','saito'].includes(s.id)) return false; // 深夜の人は昼に寝ている
+    return true;
+  });
+}
+
+/* ================= シミュレーション ================= */
+function arrivalRate(t){
+  const h=t/60; const D=DAYS[S.day];
+  let r = h<10?0.3: h<11?0.4: h<12?0.85: h<13?1.1: h<14?0.8: h<17?0.35: h<18?0.55: h<20?0.95: h<21?0.7: h<22?0.45: 0.25;
+  r*=D.mult||1; if(h>=17&&h<22&&D.dinner) r*=D.dinner/(D.mult||1);
+  return r;
+}
+function present(m){ return S.entries.filter(x=>(x.status==='in') && x.s<=m && x.e>m); }
+function caps(m, mgr=true){
+  const c={hall:0,kitchen:0,wash:0};
+  present(m).forEach(x=>{ c[x.area]+= SID[x.sid].sk[x.area]||0.6; });
+  if(mgr && S.loc in c && S.t>=S.busyUntil && S.phase==='work'){ c[S.loc]+=MGR_SKILL*(S.hp<20?0.6:S.hp<40?0.85:1); }
+  if(S.q.wash>22) c.kitchen*=0.72; // 皿がない
+  return c;
+}
+function waitOf(area,c){ return S.q[area]/Math.max(c[area],0.25); }
+function estWait(c){ return waitOf('hall',c)+waitOf('kitchen',c); }
+
+function step(fast){
+  const m=S.t;
+  // 出勤の打刻
+  S.entries.forEach((x,i)=>{
+    if(x.status==='sched' && x.s<=m){
+      if(x.noshow){ x.status='noshow'; openGap(i,'noshow'); }
+      else x.status='in';
+    }
+    if(x.status==='in' && x.e<=m) x.status='done';
+  });
+  // 客
+  const c=caps(m, !fast);
+  S.acc += arrivalRate(m)*rnd(0.6,1.4);
+  while(S.acc>=1){
+    S.acc--;
+    const w=estWait(c);
+    if(w>20 && Math.random()<(w-20)/25){ S.walk++; continue; }
+    S.cust++; S.sales+=rnd(800,1250); S.occ++;
+    S.q.hall+=WORK.hall; S.q.kitchen+=WORK.kitchen; S.q.wash+=WORK.wash;
+    if(!fast && w>14 && !S.callout && S.t>=(S.calloutCd||0) && Math.random()<0.01*(w-14)) callout();
+    if(fast && w>14 && Math.random()<0.004*(w-14)) S.complaints++;
+  }
+  for(const a of ['hall','kitchen','wash']) S.q[a]=Math.max(0,S.q[a]-c[a]);
+  S.occ-=S.occ/45;
+  if(!fast){
+    // 店長
+    if(S.t>=S.busyUntil){
+      const A=AREAS[S.loc]; let d=A.drain;
+      if(S.loc in WORK && S.q[S.loc]<0.5) d*=0.6;
+      S.mental=clamp(S.mental-0.008); // 店にいるだけで気が張る
+      S.hp=clamp(S.hp-d);
+      if(S.loc==='rest'){ S.restMin++; S.mental=clamp(S.mental+0.03); }
+      if(S.loc==='office' && S.office>0){ S.office=Math.max(0,S.office-(S.hp<25?0.7:1)); if(S.office===0) log('事務作業（日報・発注・本部への報告）が終わった'); }
+    } else S.hp=clamp(S.hp-0.03);
+    const worst=Math.max(waitOf('hall',c),waitOf('kitchen',c));
+    if(worst>15) S.mental=clamp(S.mental-0.012);
+    // 店長を呼べ
+    if(S.callout){
+      if(S.loc==='hall' && S.t>=S.busyUntil){ S.callout=null; S.calloutCd=S.t+25; S.busyUntil=S.t+5; applyEff({mental:-2}); log('お客様に謝った。なんとか収まった（5分）'); }
+      else if(S.t>S.callout.dl){ S.callout=null; S.calloutCd=S.t+25; S.complaints++; applyEff({mental:-5, eval:-4}); log('店長が来なかったので、お客様が本部の窓口に電話した'); toast('ホール','お客様が怒って帰った。本部にクレームが入る',{alert:true}); }
+    }
+  }
+  // 予約された出来事
+  const due=S.pending.filter(p=>p.at<=S.t); S.pending=S.pending.filter(p=>p.at>S.t);
+  due.forEach(p=>{ if(!fast || p.act==='readMark' || p.act==='groupNone') ACT[p.act]?.(p.arg); });
+  if(!fast) runScript();
+  S.t++;
+}
+function callout(){
+  S.callout={dl:S.t+10};
+  toast('ホール','「料理まだ？店長呼んで！」10分以内にホールへ',{alert:true,ms:6000});
+  log('お客様が店長を呼んでいる（10分以内にホールへ）');
+}
+function openGap(i, kind){
+  const x=S.entries[i];
+  const gi=S.gaps.push({sid:x.sid, area:x.area, s:x.s, e:x.e, kind, covered:false})-1;
+  x.gap=gi;
+  if(kind==='noshow'){
+    toast('出勤','⚠ '+hhmm(x.s)+' '+SID[x.sid].name+'さんが来ていません',{alert:true,ms:6000});
+    log(`${SID[x.sid].name}さん（${TYPE_JP[SID[x.sid].type]}）が、時間になっても来ない`);
+    applyEff({mental:-2});
+    if(x.noshow==='late') later(rnd(70,90),'noshowLate',{gap:gi, sid:x.sid});
+  }
+  renderMap();
+  return gi;
+}
+
+/* ================= 台本（1週間ぶん） ================= */
+const SCRIPT = {
+  1:[
+    {t:9*60+2, f(){ say('boss','初日だな。今日から店長。数字は毎日見てるから。人件費率25%以内、よろしく'); }},
+    {t:9*60+20, f(){ say('group','店長、今日からよろしくお願いします！',{who:'tanaka'}); }},
+    {t:11*60+40, f(){ toast('ヒント','混んできた場所をタップすると、店長がそこに入って手伝います。入るほど体力が減ります',{ms:7000}); }},
+    {t:15*60, f(){ toast('ヒント','15時〜17時は人が薄い時間です。洗い場が溜まると、厨房も止まります',{ms:7000}); }},
+  ],
+  2:[
+    {t:9*60+5, f(){ say('boss','昨日の数字見た。初日だから何も言わない。今日からが本番な'); }},
+  ],
+  3:[
+    {t:9*60, f(){ absenceLine('watanabe', 7*60+52, 'すみません今日むりです🙏'); }},
+    {t:12*60+25, f(){ bossCallLabor(); }},
+  ],
+  5:[
+    {t:9*60+3, f(){ say('boss','今日14時に寄るから'); }},
+    {t:14*60, f(){ bossVisit(); }},
+  ],
+  6:[
+    {t:9*60+10, f(){ say('boss','土日は売上の勝負。客を逃がすなよ'); }},
+  ],
+  7:[
+    {t:9*60, f(){ if(Math.random()<.6) absenceLine('inoue', 8*60+31, '店長すみません、熱が38度あって…今日休ませてください。本当にすみません'); }},
+  ],
+};
+function runScript(){
+  const L=SCRIPT[S.day]||[];
+  L.forEach((ev,i)=>{ const k='sc'+S.day+'_'+i; if(!S.flags[k] && S.t>=ev.t){ S.flags[k]=1; ev.f(); } });
+}
+function absenceLine(sid, t, text){
+  const i=S.entries.findIndex(x=>x.sid===sid && x.status==='sched'); if(i<0) return;
+  S.entries[i].status='absent';
+  const gi=openGap(i,'absent');
+  const g=S.gaps[gi];
+  say(sid, text, {t, choices:[
+    {label:'「了解、お大事に」と返す', act:'reply', arg:{cid:sid, gap:gi, text:'了解です。お大事にしてください', eff:{trust:{[sid]:3}}}},
+    {label:'「代わりを探してから休んで」と返す', act:'reply', arg:{cid:sid, gap:gi, text:'急に言われても困る。自分で代わりを探してから休んでください', eff:{trust:{[sid]:-8}, mental:-1},
+      then:[{delay:rnd(15,30), arg:{cid:sid, text: sid==='watanabe'?'探したけど誰もいなかったです。すみません':'ごめんなさい、誰も見つかりませんでした…'}}]}},
+    {label:'理由を聞く', act:'reply', arg:{cid:sid, gap:gi, text:'どうしたの？', eff:{},
+      then:[{delay:rnd(20,40), arg:{cid:sid, text: sid==='watanabe'?'ちょっと体調が…（既読がつくまで40分かかった）':'朝から熱が下がらなくて…すみません', choices:[
+        {label:'お大事に', act:'reply', arg:{cid:sid, text:'わかった。お大事に', eff:{trust:{[sid]:2}}}}]}}]}},
+  ]});
+  log(`${SID[sid].name}さんから欠勤の連絡（${hhmm(g.s)}〜${hhmm(g.e)} ${AREAS[g.area].name}）`);
+}
+
+/* ---------- 上司の電話・臨店 ---------- */
+function bossCallLabor(){
+  const last=S.week.days[S.week.days.length-1];
+  const r=last?last.rate:26;
+  startCall('boss', {
+    ring:'黒田（エリアマネージャー）から着信。ランチのピーク中…',
+    missed(){ say('boss','なんで出ないの？折り返して'); applyEff({eval:-6, mental:-3}); later(30,'say',{cid:'boss', text:'まだ？'}); },
+    node:{say:`黒田「お疲れ。昨日の人件費率、${r.toFixed(1)}%。なんでこうなるの？」`, choices:[
+      {label:'すみません、明日から絞ります', eff:{eval:2, mental:-5}, dur:8, next:{say:'黒田「頼むよ。それと、ピークに店長がレジに張り付いてるようじゃダメだから。全体を見て」', choices:[{label:'はい…', dur:3}]}},
+      {label:'ピークは今の人数でもギリギリです', eff:{eval:-5, mental:-3}, dur:12, next:{say:'黒田「言い訳はいいから。足りないなら店長が入ればいいでしょ。そのための社員なんだから」', choices:[{label:'…わかりました', eff:{mental:-3}, dur:3}]}},
+      {label:'今ピーク中なので、あとで掛け直します', eff:{eval:-7, mental:-2}, dur:2, next:{say:'黒田「…あっそ。必ず今日中に」（ブツッ）', choices:[{label:'（店に戻る）'}]}},
+    ]},
+  });
+}
+function bossVisit(){
+  const c=caps(S.t,false); const bad=Math.max(waitOf('hall',c),waitOf('kitchen',c))>8;
+  startCall('bossVisit', {
+    visit:true,
+    ring:'黒田が店に来た。事務所に呼ばれた（現場に入れない）',
+    node:{say: (bad?'黒田「入ってすぐ見たけど、ホールが回ってないじゃん。お客さん待たせすぎ」\n':'黒田「まあ、店はそこそこ回ってるね」\n')+(S.office>40?'黒田「日報、まだ昨日の分しか書いてないの？」':'')+'\n黒田「で、本題。人件費が高い。来週から…いや、明日から土日の夕方、バイトを1人削って」',
+      enter(){ if(bad) applyEff({eval:-6}); if(S.office>40) applyEff({eval:-3}); },
+      choices:[
+      {label:'わかりました（土日の夕方を1人減らす）', eff:{eval:6, mental:-5, flags:{cut:true}}, dur:20, next:{say:'黒田「足りない分は、店長が入れば回るから。じゃ、よろしく」', choices:[{label:'（頭を下げて見送る）'}]}},
+      {label:'土日の夕方は、今でもギリギリです', eff:{eval:-9, mental:-6}, dur:25, next:{say:'黒田「数字で話して。去年の店長は25%でやってたよ。…まあいいや、次の会議で詰めるから」', choices:[{label:'（黙って見送る）', eff:{mental:-2}}]}},
+      {label:'削るなら、自分がサービス残業で入ります', eff:{eval:3, mental:-8, flags:{cut:true, selfCover:true}}, dur:20, next:{say:'黒田「そういうこと。管理職なんだから、残業っていう考えはないからね」', choices:[{label:'（見送る）'}]}},
+    ]},
+  });
+}
+
+/* ---------- 電話の画面 ---------- */
+let callState=null;
+function startCall(who, def){
+  callState={who, def, dur:0};
+  pauseSim(true);
+  const C=$('call'); C.classList.add('show');
+  const isBoss=who.startsWith('boss');
+  const meta = who==='bossVisit'?{ini:'黒',col:'#3a3f4b',name:'黒田（臨店）'} : CHAT_DEF[who]? {ini:CHAT_DEF[who].ini,col:CHAT_DEF[who].col,name:CHAT_DEF[who].name} : {ini:SID[who].name[0],col:SID[who].col,name:SID[who].full};
+  callState.meta=meta;
+  if(def.visit){ showNode(def.node); return; }
+  C.innerHTML=`<div class="av cav" style="background:${meta.col}">${meta.ini}</div><h2>${meta.name}</h2><div class="sub">${def.ring||'着信'}</div>
+   <div class="ch" style="margin-top:40px"><button class="ans" id="cAns">出る</button><button class="dec" id="cDec">出ない</button></div>`;
+  $('cAns').onclick=()=>showNode(def.node);
+  $('cDec').onclick=()=>{ endCall(true); def.missed&&def.missed(); };
+}
+function showNode(node){
+  const C=$('call'), m=callState.meta;
+  if(node.enter) node.enter();
+  C.innerHTML=`<div class="av cav" style="background:${m.col}">${m.ini}</div><h2>${m.name}</h2><div class="sub">${callState.def.visit?'臨店中（事務所）':'通話中'}　${callState.dur?callState.dur+'分経過':''}</div><div class="talk"></div><div class="ch"></div>`;
+  C.querySelector('.talk').textContent=node.say;
+  const ch=C.querySelector('.ch');
+  node.choices.forEach(o=>{
+    const b=document.createElement('button'); b.textContent=o.label;
+    if(o.need && !o.need()){ b.disabled=true; b.textContent+='（'+(o.needText||'選べない')+'）'; }
+    b.onclick=()=>{
+      const sh=applyEff(o.eff); if(sh) log(`${m.name}：${sh}`);
+      callState.dur+=o.dur||0;
+      if(o.after) o.after();
+      if(o.next) showNode(o.next); else endCall();
+    };
+    ch.appendChild(b);
+  });
+}
+function endCall(skipEnd){
+  $('call').classList.remove('show');
+  const d=callState.dur, def=callState.def; callState=null;
+  if(S.phase==='work' && d>0){
+    S.busyUntil=S.t+d;
+    log(`${d}分間、現場に入れなかった`);
+  }
+  if(def.onEnd && !skipEnd) def.onEnd();
+  pauseSim(false);
+}
+
+/* ================= 1日の流れ ================= */
+function startDay(){
+  S.phase='work'; S.t=WORK_START; S.loc='office'; S.busyUntil=0;
+  S.q={hall:0,kitchen:0,wash:0}; S.acc=0; S.occ=0; S.office=150+(S.flags.reportDue?40:0)+(S.day>=6?20:0); S.flags.reportDue=false;
+  S.sales=0; S.cust=0; S.walk=0; S.complaints=0; S.restMin=0; S.callout=null; S.calloutCd=0; S.leaveT=null;
+  S.entries=shiftsFor(S.day); S.gaps=[]; S.pending=S.pending.filter(p=>false);
+  if(S.flags.missOrder){ S.flags.missOrder=false; }
+  hideCard(); renderAll();
+  log(`${DAYS[S.day].md}（${DAYS[S.day].dow}）出勤。まずは事務所で、日報と発注を片付けよう`);
+  pauseSim(false);
+}
+function absT(){ return (S.day||0)*2000+S.t; }
+
+let timer=null, paused=true, phoneOpen=false, curChat=null, frac=0;
+function pauseSim(p){ paused=p; }
+function tick(){
+  if(paused || S.phase!=='work' || S.speed===0) return;
+  frac += S.speed*2*0.25; // 1倍 = 1秒で2分
+  let n=Math.floor(frac); frac-=n;
+  while(n-- > 0 && S.phase==='work' && !paused){
+    step(false);
+    if(S.hp<=0){ return gameOver('collapse'); }
+    if(S.mental<=0){ return gameOver('burnout'); }
+    if(S.t>=24*60){ leaveWork(true); return; }
+  }
+  renderAll();
+}
+
+function leaveWork(forced){
+  if(S.phase!=='work') return;
+  if(!forced && S.office>0 && !confirm(`事務作業がまだ残っています（あと${Math.ceil(S.office)}分）。\n発注が終わっていないと、明日以降に欠品が起きやすくなります。それでも帰りますか？`)) return;
+  if(!forced){
+    const c=caps(S.t,false); const w=Math.max(waitOf('hall',c),waitOf('kitchen',c),waitOf('wash',c));
+    if(w>10 && !confirm('今、店が回っていません。帰るとスタッフからの信頼が下がります。帰りますか？')) return;
+    if(w>10) applyEff({trust:Object.fromEntries(STAFF.map(s=>[s.id,-2]))});
+  }
+  pauseSim(true);
+  S.leaveT=S.t;
+  if(S.office>0){ S.flags.missOrder=true; applyEff({eval:-5}); }
+  // 店長のいない残りの時間をまとめて進める
+  S.loc='gone';
+  while(S.t<24*60) step(true);
+  S.t=S.leaveT;
+  endOfDay();
+}
+
+function laborCost(){
+  let sum=50000; // 社員（店長）分と本部の負担分の定額
+  const all=shiftsFor(S.day).filter(x=>x.s>=22*60); // 深夜の人
+  const L=S.entries.filter(x=>!['absent','noshow'].includes(x.status) && x.s<22*60).concat(all);
+  L.forEach(x=>{
+    const w=SID[x.sid].type==='hs'?1000:1100;
+    for(let m=x.s;m<x.e;m+=15){ const night=(m>=22*60&&m<29*60); sum+=w*(night?1.25:1)*0.25; }
+  });
+  return sum;
+}
+function endOfDay(){
+  const nightSales=rnd(45000,60000);
+  const sales=S.sales+nightSales, labor=laborCost(), rate=labor/sales*100;
+  const work=S.leaveT-WORK_START+15; // 開店前の15分は記録されない
+  const ot=Math.max(0, work-60-480);
+  const r={day:S.day, sales, labor, rate, cust:S.cust, walk:S.walk, complaints:S.complaints, work, ot, rest:S.restMin};
+  S.week.days.push(r); S.week.sales+=sales; S.week.labor+=labor; S.week.ot+=ot; S.week.complaints+=S.complaints; S.week.walk+=S.walk;
+  // 上司の評価
+  let de=0; de+= rate<=25? 3 : -Math.round((rate-25)*1.5); de-= S.complaints*3; if(S.walk>25) de-=3;
+  applyEff({eval:de});
+  // 上司からの夜の連絡
+  let msg;
+  if(rate>28) msg=`人件費率${rate.toFixed(1)}%。高すぎ。シフトの組み方、考え直して`;
+  else if(S.walk>25) msg=`今日、入口で帰った客${S.walk}人ってどういうこと？機会損失だよ`;
+  else if(S.complaints>0) msg=`本部のお客様窓口にクレーム入ってる。報告書、明日中に`;
+  else if(rate>25) msg=`人件費率${rate.toFixed(1)}%。あと少し。25%は切って`;
+  else msg=`今日の数字、まあまあ。この調子で`;
+  S.phase='night';
+  later(0,'noop'); S.pending=[];
+  say('boss', msg, {t:Math.min(S.leaveT+50, 24*60+20), quiet:true});
+  if(S.complaints>0) S.flags.reportDue=true;
+  // 個人の連絡
+  privateMessages();
+  if(S.day===6) say('itomom','伊藤蓮の母です。急なことで申し訳ありませんが、息子は本日でアルバイトを辞めさせていただきます。制服は後日返却します。', {t:S.leaveT+90, quiet:true});
+  if(S.day===6){ S.quit.push('ito'); }
+  nightCard(r);
+}
+ACT.noop=()=>{};
+
+function privateMessages(){
+  const d=S.day, q={quiet:true, t:(S.leaveT||20*60)+20};
+  if(d===1) say('mom','初出勤どうだった？無理しないでね',q);
+  if(d===2) say('kenta','店長になったんやろ？今度飲み行こうや',q);
+  if(d===3) say('kenta','土曜の夜とかどう？',q);
+  if(d===5) say('kenta','おーい、生きとる？',q);
+  if(d===6){ say('mom','ちゃんとご飯食べてる？既読つかないから心配',q); if(!S.flags.replyKenta) say('kenta','忙しそうやな。また誘うわ',q); }
+  if(d===1) chat('mom').choices=[{label:'「なんとかやってる」と返す', act:'reply', arg:{cid:'mom', text:'なんとかやってる。大丈夫', eff:{mental:3}}}];
+  if(d===6) chat('mom').choices=[{label:'「食べてるよ」と返す（本当は食べていない）', act:'reply', arg:{cid:'mom', text:'食べてるよ、心配しないで', eff:{mental:2}}}];
+  if(d===2||d===3) chat('kenta').choices=[
+    {label:'「土曜は仕事。ごめん」と返す', act:'reply', arg:{cid:'kenta', text:'ごめん、土日は絶対仕事なんよ', eff:{mental:1, flags:{replyKenta:true}}, then:[{delay:5, arg:{cid:'kenta', text:'まじか…飲食大変やな。休みの日教えて'}}]}},
+    {label:'（あとで返そう）', act:'reply', arg:{cid:'kenta'}},
+  ];
+}
+
+/* ================= カード画面（朝・夜・休日） ================= */
+function showCard(html){ const c=$('card'); c.innerHTML=html; c.classList.add('show'); c.scrollTop=0; }
+function hideCard(){ $('card').classList.remove('show'); }
+
+const SIGNS_HP = ['階段を上がるだけで、息が切れる','帰りの電車で、立ったまま寝ていた','腰が痛くて、靴下がはきにくい','口内炎が3つできている'];
+const SIGNS_MT = ['布団に入っても、眠れない。スマホの通知音が頭の中で鳴る','食欲がない。今日はコンビニのおにぎり1個だけ','つなぐの通知が来るたびに、心臓がどきっとする','休みの日のことを考えても、何もしたくない','好きだった音楽を、最近聴いていない'];
+function bodySigns(){
+  const s=[];
+  if(S.hp<40) s.push(pick(SIGNS_HP));
+  if(S.hp<22) s.push('朝、起き上がろうとしたら、目の前が白くなった');
+  if(S.mental<45) s.push(pick(SIGNS_MT));
+  if(S.mental<28) s.push('出勤前に、店の前で足が止まった');
+  return s;
+}
+function helpBox(){
+  return `<div class="help"><b>現実でも、こうなっていたら</b><br>眠れない・食べられない・休んでも疲れが抜けない、が2週間以上続くときは、一人で抱えずに相談してください。<br>
+  ・<a href="https://kokoro.mhlw.go.jp/" target="_blank" rel="noopener">こころの耳</a>（厚生労働省。働く人のメンタルヘルス相談）<br>
+  ・労働条件相談ほっとライン 0120-811-610（長時間労働・残業代の相談。無料・匿名可）</div>`;
+}
+
+function nightCard(r){
+  const d=S.day;
+  const signs=bodySigns();
+  const otMon=S.week.ot/S.week.days.filter(x=>!x.off).length*22/60;
+  showCard(`
+   <div class="when">${dayLabel()}　${hm(S.leaveT)} 退勤</div>
+   <h2>今日の結果</h2>
+   <div class="box"><table>
+     <tr><td>売上</td><td>${yen(r.sales)}</td></tr>
+     <tr><td>客数（入口で帰った客）</td><td>${r.cust}人（${r.walk}人）</td></tr>
+     <tr><td>人件費率（目標25%）</td><td class="${r.rate>25?'minus':'plus'}">${r.rate.toFixed(1)}%</td></tr>
+     <tr><td>クレーム</td><td>${r.complaints}件</td></tr>
+     <tr><td>今日の拘束時間</td><td>${(r.work/60).toFixed(1)}時間（休憩 ${r.rest}分）</td></tr>
+     <tr><td>今日の残業</td><td>${(r.ot/60).toFixed(1)}時間</td></tr>
+     <tr><td>今週の残業（このまま1か月なら）</td><td class="${otMon>=80?'minus':''}">${(S.week.ot/60).toFixed(1)}時間（約${Math.round(otMon)}時間）</td></tr>
+     <tr><td>残業代</td><td>0円（管理職扱い）</td></tr>
+   </table></div>
+   ${otMon>=80?'<p class="sign">このペースだと、1か月の残業が80時間を超えます（いわゆる過労死ライン）。</p>':''}
+   ${signs.length?`<div class="box"><h4>体の様子</h4>${signs.map(s=>`<p class="sign">・${s}</p>`).join('')}</div>`:''}
+   ${S.mental<35||S.hp<25?helpBox():''}
+   <p class="dim">スマホに未読がたまっています。寝る前に見るかどうかは、あなた次第。</p>
+   <div class="acts">
+     <button class="btn" onclick="openPhone()">つなぐを見る（未読 ${totalUnread()}）</button>
+     <button class="btn main" onclick="sleepNow()">寝る</button>
+   </div>`);
+  renderTop();
+}
+function totalUnread(){ return Object.values(S.chats).reduce((a,c)=>a+unread(c),0); }
+
+function sleepNow(){
+  const d=S.day;
+  const home=(S.leaveT||20*60)+40;
+  const nextOff = DAYS[d+1] && DAYS[d+1].type==='off';
+  const wake = 24*60 + (nextOff? 10*60 : 7*60+40);
+  let sleepMin = wake - home - 20;
+  const after=()=>{
+    if(S.mental<40) sleepMin-=rnd(30,70); // 寝つけない
+    sleepMin=Math.max(60,sleepMin);
+    const hpGain = sleepMin/60*6.2*(S.mental<30?0.65:1);
+    const mtGain = sleepMin/60*0.9 - (S.week.days.at(-1)?.ot>180?3:0);
+    applyEff({hp:hpGain, mental:mtGain});
+    S.flags.lastSleep=sleepMin;
+    S.day++;
+    if(S.day>7) return weekEnd();
+    morningCard(sleepMin, hpGain);
+  };
+  // 金曜の夜中：深夜の欠員
+  if(d===5){
+    S.t=25*60+10;
+    startCall('saito',{
+      ring:'深夜1時10分。斎藤（深夜スタッフ）から着信',
+      missed(){ say('saito','店長すみません、山田さんが吐いて帰りました。朝まで一人でやります…'); applyEff({trust:{saito:-8}, mental:-4}); S.flags.oneOpe=true; sleepMin-=30; after(); },
+      node:{say:'斎藤「夜中にすみません…山田さんが急に吐いて、帰しました。今、深夜ぼく一人です。どうしましょう」', choices:[
+        {label:'今から自分が行く（朝7時まで働いて、そのまま土曜の勤務）', eff:{hp:-6, mental:-4, trust:{saito:8}, eval:2}, after(){ sleepMin=40; S.flags.allNight=true; }},
+        {label:'高橋さんに頼んでみる', need:()=>S.trust.takahashi>=50, needText:'高橋さんの信頼が足りない', eff:{}, after(){
+          if(Math.random()<0.55){ applyEff({trust:{takahashi:-4, saito:3}}); say('takahashi','了解っす。今から行きます（夜中2時）',{quiet:true}); sleepMin-=60; }
+          else { say('takahashi','（既読がつかない）',{quiet:true}); applyEff({trust:{saito:-6}, mental:-4, eval:-3}); S.flags.oneOpe=true; sleepMin-=80; }
+        }},
+        {label:'朝まで一人で回してもらう（深夜ワンオペ）', eff:{trust:{saito:-10}, mental:-5}, after(){ S.flags.oneOpe=true; sleepMin-=50; }},
+      ]},
+      onEnd(){ after(); },
+    });
+    return;
+  }
+  after();
+}
+
+function morningCard(sleepMin, hpGain){
+  const D=DAYS[S.day];
+  const h=Math.floor(sleepMin/60), m=Math.round(sleepMin%60);
+  let extra='';
+  if(S.flags.oneOpe){ extra+='<p class="sign">朝、深夜ワンオペのことが黒田にばれた。「防犯上ありえない」</p>'; applyEff({eval:-6}); S.flags.oneOpe=false; }
+  if(S.flags.allNight){ extra+='<p class="sign">一睡もしないまま、土曜日の朝を迎えた。</p>'; S.flags.allNight=false; }
+  if(S.flags.missOrder){ extra+='<p class="sign">昨日の発注が終わっていなかった。食材が足りないかもしれない。</p>'; }
+  if(D.type==='off'){ return offStart(sleepMin); }
+  showCard(`
+    <div class="when">${dayLabel()}</div>
+    <h2>朝</h2>
+    ${hpGain>0?`<p>${h}時間${m}分眠った。<span class="plus">体力 +${Math.round(hpGain)}</span></p>`:'<p class="dim">つづきから再開しました。</p>'}
+    ${extra}
+    ${shiftTableHTML()}
+    <p class="dim">赤い点線は、まだ連絡の来ていない欠員の印ではありません。欠員はその日にならないと分かりません。</p>
+    <div class="acts"><button class="btn main" onclick="startDay()">出勤する</button></div>`);
+  save();
+}
+
+function shiftTableHTML(){
+  const L=(S.phase==='work'?S.entries:shiftsFor(S.day)).filter(x=>x.s<24*60).slice().sort((a,b)=>({kitchen:0,hall:1,wash:2})[a.area]-({kitchen:0,hall:1,wash:2})[b.area]||a.s-b.s);
+  const x0=9*60, x1=24*60, W=x1-x0;
+  return `<div class="box"><h4>今日のシフト（9時〜24時。深夜は山田・斎藤）</h4><table class="shift">${L.map(x=>{
+    const s=SID[x.sid]; const a=Math.max(0,(x.s-x0)/W*100), w=(Math.min(x.e,x1)-Math.max(x.s,x0))/W*100;
+    const miss=['absent','noshow'].includes(x.status);
+    return `<tr><td>${AREAS[x.area].name.replace('・レジ','')}</td><td>${s.name}${s.type==='hs'?'<small>（高）</small>':''}</td><td>${hhmm(x.s)}-${hhmm(Math.min(x.e,24*60))}</td><td style="width:45%"><div class="tl"><i class="${miss?'x':x.sub||x.late?'s':''}" style="left:${a}%;width:${w}%"></i></div></td></tr>`;}).join('')}</table></div>`;
+}
+
+/* ---------- 休みの日 ---------- */
+const OFF_BLOCKS=[
+  {name:'朝', time:10*60},
+  {name:'昼', time:14*60},
+  {name:'夜', time:19*60},
+];
+function offStart(sleepMin){
+  S.phase='off'; S.offBlock=0; S.offLog=[];
+  showCard(`<div class="when">${dayLabel()}　休み</div><h2>週に一度の休み</h2>
+   <p>${Math.floor(sleepMin/60)}時間${Math.round(sleepMin%60)}分眠った。目覚ましをかけずに寝たのは、いつ以来だろう。</p>
+   <p class="dim">今日は何も起きなければ、しっかり回復できる。……何も起きなければ。</p>
+   <div class="acts"><button class="btn main" onclick="offNext()">ゆっくりする</button></div>`);
+  save();
+}
+function offNext(){
+  const i=S.offBlock; if(i>=3) return offEnd();
+  const B=OFF_BLOCKS[i]; S.t=B.time; S.offRest=1;
+  const done=()=>{
+    const hp=13*S.offRest, mt=7*S.offRest-(S.offRest<0.5?3:0);
+    applyEff({hp, mental:mt});
+    S.offLog.push(`${B.name}：体力${hp>=0?'+':''}${Math.round(hp)}、メンタル${mt>=0?'+':''}${Math.round(mt)}`);
+    S.offBlock++;
+    showCard(`<div class="when">${dayLabel()}　休み（${B.name}）</div><h2>${B.name}</h2>
+      <p>${S.offRest>=0.9?'何も起きなかった。少しだけ、自分の時間があった。':S.offRest>0.4?'休んでいるはずなのに、ずっと店のことを考えていた。':'休みが、ほとんど店のことで消えた。'}</p>
+      <div class="box">${S.offLog.map(x=>`<div>${x}</div>`).join('')}</div>
+      <div class="acts"><button class="btn main" onclick="offNext()">${S.offBlock>=3?'寝る':'つづける'}</button></div>`);
+    renderTop();
+  };
+  if(i===0) return offShortage(done);
+  if(i===1) return offBossShift(done);
+  if(i===2) return offForeign(done);
+}
+function offShortage(done){
+  const cause = S.flags.missOrder ? '昨日の発注、レタスとキャベツが入ってなかったみたいで…' : '業者の配送が遅れてて、レタスとキャベツがもうないです…';
+  startCall('yoshida',{
+    ring:'10時12分。吉田（厨房パート）から着信',
+    missed(){ say('yoshida','店長、レタスとキャベツがありません。どうしたらいいですか？（着信あり 3件）'); applyEff({mental:-4, eval:-4, rest:-0.3}); done(); },
+    node:{say:`吉田「お休みのところすみません。${cause}ランチまでに足りません。どうしましょう」`, choices:[
+      {label:'近くのスーパーで買ってきて、と頼む（店の現金で）', eff:{rest:-0.15, mental:-2, trust:{yoshida:-2}}, next:{say:'吉田「わかりました…その間、厨房が一人になりますけど、なんとかします」', choices:[{label:'ごめん、お願いします'}]}},
+      {label:'隣の店舗に分けてもらえないか、自分で電話する', eff:{rest:-0.3, mental:-3, eval:2}, next:{say:'（隣の店の店長に頭を下げた。「貸しね」と言われた。30分かかった）', choices:[{label:'吉田さんに、届くと伝える'}]}},
+      {label:'今日はサラダとキャベツのメニューを止めて', eff:{rest:-0.1, eval:-6}, next:{say:'吉田「わかりました。お客さんに聞かれたら、品切れって言います」', choices:[{label:'よろしく'}]}},
+      {label:'自分が買って、店に持っていく', eff:{rest:-0.55, hp:-5, trust:{yoshida:6}, eval:3}, next:{say:'（スーパーを2軒まわって、店に届けた。ついでに洗い場を30分手伝った）', choices:[{label:'帰る'}]}},
+    ]},
+    onEnd(){ done(); },
+  });
+}
+function offBossShift(done){
+  S.flags.bossShiftPending=true;
+  say('boss','来週のシフトまだ？今日中に出して。人件費の数字も見直して', {t:13*60+48, choices:[
+    {label:'「今から作ります」と返して、家でシフトを組む', act:'offShiftReply', arg:{k:'now'}},
+    {label:'「明日出勤してすぐ出します」と返す', act:'offShiftReply', arg:{k:'tomorrow'}},
+  ]});
+  showCard(`<div class="when">${dayLabel()}　休み（昼）</div><h2>昼</h2>
+    <p>13時48分。ソファでうとうとしていたら、スマホが震えた。</p>
+    <div class="box"><b>つなぐ ・ 黒田（エリアマネージャー）</b><br>来週のシフトまだ？今日中に出して。人件費の数字も見直して</div>
+    <div class="acts">
+      <button class="btn" onclick="openPhone('boss')">つなぐを開いて返事する</button>
+      <button class="btn" onclick="offIgnoreBoss()">見なかったことにする（既読はついてしまう）</button>
+    </div>`);
+  window._offDone=done;
+}
+ACT.offShiftReply=(a)=>{
+  const c=chat('boss'); c.choices=[];
+  if(a.k==='now'){ mine('boss','今から作ります',1); applyEff({rest:-0.45, mental:-6, eval:4}); later(0,'noop'); say('boss','よろしく。人件費25%な',{quiet:true}); }
+  else { mine('boss','明日出勤してすぐ出します',1); applyEff({rest:-0.15, mental:-3, eval:-4}); say('boss','今日中って言ったよね',{quiet:true}); }
+  S.flags.bossShiftPending=false;
+  closePhone(); const d=window._offDone; window._offDone=null; d&&d();
+};
+function offIgnoreBoss(){
+  chat('boss').choices=[]; chat('boss').msgs.forEach(m=>m.seen=true);
+  applyEff({rest:-0.2, eval:-8, mental:-4});
+  say('boss','既読ついてるよね？',{quiet:true, t:15*60+2});
+  S.flags.bossShiftPending=false;
+  const d=window._offDone; window._offDone=null; d&&d();
+}
+function offForeign(done){
+  startCall('store',{
+    ring:'19時40分。店の固定電話から着信',
+    missed(){ say('tanaka','店長、お客様が料理にビニールの欠片が入ってたって…店長を呼べと言われてます。電話ください'); applyEff({mental:-8, eval:-6, rest:-0.4}); S.flags.reportDue=true; done(); },
+    node:{say:'田中「店長、お休みのところすみません…お客様のハンバーグに、ビニールの欠片が入っていて。『店長を呼べ』とおっしゃってます」', choices:[
+      {label:'すぐ店に行く', eff:{rest:-0.7, hp:-6, mental:-6, eval:3, trust:{tanaka:4}}, next:{say:'（40分後、店に着いた。お客様に頭を下げ、代金を返した。「二度と来ない」と言われた。報告書は明日）', choices:[{label:'帰る'}]}},
+      {label:'電話でお客様に代わってもらい、謝る', eff:{rest:-0.35, mental:-10}, after(){ if(Math.random()<0.4){ applyEff({eval:-8}); say('boss','異物混入の件、本部にクレームきてる。電話で済ませたって本当？',{quiet:true}); } }, next:{say:'お客様「電話で済ませるつもり？責任者なんでしょ？」（20分、ひたすら謝った）', choices:[{label:'電話を切る'}]}},
+      {label:'田中さんに、返金と謝罪をお願いする', need:()=>S.trust.tanaka>=60, needText:'田中さんの信頼が60以上必要', eff:{rest:-0.15, mental:-3, trust:{tanaka:-4}, eval:-2}, next:{say:'田中「…わかりました、やってみます」（30分後、「収まりました」と連絡があった）', choices:[{label:'田中さんにお礼を言う', eff:{trust:{tanaka:2}}}]}},
+    ]},
+    onEnd(){ S.flags.reportDue=true; done(); },
+  });
+}
+function offEnd(){
+  S.leaveT=22*60+30-40; // 寝る時刻の計算用
+  S.week.days.push({day:S.day, off:true});
+  showCard(`<div class="when">${dayLabel()}　休み</div><h2>休みが終わる</h2>
+    <div class="box">${S.offLog.map(x=>`<div>${x}</div>`).join('')}</div>
+    <p>明日からまた、3日間の連勤。土日が来る。</p>
+    <div class="acts"><button class="btn main" onclick="sleepNow()">寝る</button></div>`);
+  save();
+}
+
+/* ---------- 終わり ---------- */
+function gameOver(kind){
+  pauseSim(true); S.phase='end';
+  const T={
+    collapse:['倒れる',`${hm(S.t)}、厨房で目の前が真っ暗になった。\n気がつくと、救急車の中だった。「過労ですね」と医者に言われた。\n翌日、黒田から来た連絡は「シフトどうするの？」だった。`],
+    burnout:['朝、起き上がれなかった',`目覚ましは鳴っていた。体は動かなかった。\nスマホには、店と黒田からの通知が23件。\n…このあと、心療内科で「適応障害」と言われる。`],
+  }[kind];
+  showCard(`<div class="when">${dayLabel()}</div><h2>エンディング：${T[0]}</h2><p style="white-space:pre-wrap">${T[1]}</p>${helpBox()}
+    <div class="acts"><button class="btn main" onclick="restart()">最初からやり直す</button></div>`);
+  localStorage.removeItem(SAVE_KEY);
+}
+function weekEnd(){
+  S.phase='end';
+  const W=S.week, work=W.days.filter(d=>!d.off);
+  const rate=W.labor/W.sales*100, otMon=W.ot/work.length*22/60;
+  const rows=STAFF.filter(s=>!S.quit.includes(s.id)).sort((a,b)=>S.trust[b.id]-S.trust[a.id]).map(s=>`<tr><td>${s.full}（${TYPE_JP[s.type]}）</td><td>${Math.round(S.trust[s.id])}</td></tr>`).join('');
+  showCard(`<div class="when">4/12〜4/18</div><h2>1週間が終わった</h2>
+    <div class="box"><table>
+      <tr><td>週の売上</td><td>${yen(W.sales)}</td></tr>
+      <tr><td>週の人件費率</td><td class="${rate>25?'minus':'plus'}">${rate.toFixed(1)}%</td></tr>
+      <tr><td>クレーム / 入口で帰った客</td><td>${W.complaints}件 / ${W.walk}人</td></tr>
+      <tr><td>週の残業</td><td>${(W.ot/60).toFixed(1)}時間（1か月なら約${Math.round(otMon)}時間）</td></tr>
+      <tr><td>残業代</td><td>0円</td></tr>
+      <tr><td>体力 / メンタル</td><td>${Math.round(S.hp)} / ${Math.round(S.mental)}</td></tr>
+      <tr><td>上司の評価</td><td>${Math.round(S.eval)}</td></tr>
+    </table></div>
+    ${S.quit.includes('ito')?'<p class="sign">伊藤くん（高2）が、何も言わずに辞めた。</p>':''}
+    <div class="box"><h4>スタッフの信頼</h4><table>${rows}</table></div>
+    ${S.mental<40?helpBox():''}
+    <p>試作版はここまでです。このあと、残りの51週・季節のイベント・エンディングの分岐を作っていきます。</p>
+    <div class="acts"><button class="btn main" onclick="restart()">もう一度最初から</button></div>`);
+  localStorage.removeItem(SAVE_KEY);
+}
+
+/* ================= 描画 ================= */
+function renderTop(){
+  $('date').textContent = S.phase==='title'?'':dayLabel();
+  $('clock').textContent = S.phase==='work'?hm(S.t):S.phase==='off'?'休み':'';
+  const set=(g,v,val)=>{ $(g).style.width=val+'%'; $(v).textContent=Math.round(val); };
+  set('gHp','vHp',S.hp); set('gMt','vMt',S.mental); set('gEv','vEv',S.eval); set('gTr','vTr',avgTrust());
+  document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on', +b.dataset.s===S.speed));
+  $('tired').style.boxShadow = S.hp<25? `inset 0 0 ${80-S.hp*2}px ${40-S.hp}px rgba(0,0,0,.75)` : 'none';
+}
+function loadColor(w){ return w<4?'var(--ok)':w<10?'var(--warn)':'var(--bad)'; }
+function renderMap(){
+  if(S.phase!=='work') return;
+  const c=caps(S.t), m=S.t;
+  const pres=present(m);
+  const absentNow = S.gaps.filter(g=>!g.covered && g.s<=m && g.e>m);
+  for(const a of ['office','kitchen','hall','wash','rest']){
+    const el=$('a-'+a);
+    let h=`<h3>${AREAS[a].name}`;
+    if(a in WORK){ const w=waitOf(a,c); h+=`<em>${S.q[a]<0.5?'余裕':c[a]<0.05?'<span style="color:var(--bad)">誰もいない</span>':'待ち '+Math.round(w)+'分'}</em>`; }
+    h+='</h3>';
+    if(a in WORK){
+      const ppl=pres.filter(x=>x.area===a);
+      h+='<div class="chips">'+ppl.map(x=>`<span class="chip ${SID[x.sid].type==='hs'?'hs':''} ${x.sub?'sub':''}">${SID[x.sid].name}</span>`).join('')+
+        absentNow.filter(g=>g.area===a).map(g=>`<span class="chip miss">${SID[g.sid].name}×</span>`).join('')+'</div>';
+      if(a==='hall'){ const n=Math.min(18,Math.round(S.occ/2.2)); h+='<div id="tables">'+Array.from({length:18},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')+'</div>'; h+=`<div class="st">客席 ${n}/18卓・レジ・入口</div>`; }
+      if(a==='wash' && S.q.wash>22) h+='<div class="st" style="color:var(--bad)">皿が足りない→厨房が遅れる</div>';
+      const w=waitOf(a,c); h+=`<div class="load"><i style="width:${Math.min(100,w*6)}%;background:${loadColor(w)}"></i></div>`;
+    } else if(a==='office'){
+      h+=`<div class="st">${S.office>0?'日報・発注・報告 あと'+Math.ceil(S.office)+'分':'事務作業 済み'}</div>`;
+      h+=`<div class="load"><i style="width:${Math.min(100,S.office/1.5)}%;background:#6c8cff"></i></div>`;
+    } else {
+      h+=`<div class="st">体力が少しずつ戻る。<br>その間、現場は回らない</div>`;
+    }
+    if(S.loc===a) h+=`<span class="mgr">${S.t<S.busyUntil?'対応中':'店長'}</span>`;
+    el.innerHTML=h; el.classList.toggle('here',S.loc===a);
+  }
+  $('sales').innerHTML=`売上 <b>${yen(S.sales)}</b><br>客 ${S.cust}人・帰った客 ${S.walk}人`;
+  const work=S.t-WORK_START+15;
+  $('ot').innerHTML=`拘束 <b>${(work/60).toFixed(1)}h</b><br>${S.t>=WORK_END?'<span style="color:var(--warn)">残業中（残業代なし）</span>':'定時 18:00'}`;
+  $('leaveBtn').disabled = S.t<WORK_END;
+}
+function renderLog(){ $('log').innerHTML=S.log.slice(-4).map(x=>`<div>${x}</div>`).join(''); }
+function renderBadge(){ const n=totalUnread(); $('pBadge').style.display=n?'block':'none'; $('pBadge').textContent=n; }
+function renderAll(){ renderTop(); renderMap(); renderLog(); renderBadge(); if(phoneOpen) renderPhone(); }
+
+/* ---------- つなぐの画面 ---------- */
+function openPhone(cid){ phoneOpen=true; $('phone').classList.add('show'); curChat=cid||null; renderPhone(); }
+function closePhone(){ phoneOpen=false; curChat=null; $('phone').classList.remove('show'); renderBadge(); }
+let lastPhoneSig='';
+function renderPhone(){
+  if(!phoneOpen) return;
+  const list=$('plist'), ch=$('pchat'), act=$('pact');
+  if(!curChat){
+    $('pTitle').textContent='つなぐ'; $('pBack').style.display='none';
+    list.style.display='block'; ch.style.display='none'; act.style.display='none';
+    // グループと、関係のある人を出す
+    chat('group'); chat('boss');
+    const cs=Object.values(S.chats).sort((a,b)=>b.last-a.last);
+    const extra = S.phase==='work' ? STAFF.filter(s=>!S.chats[s.id] && !S.quit.includes(s.id)) : [];
+    const sig='L'+cs.map(c=>c.id+c.msgs.length+unread(c)).join()+extra.length;
+    if(sig===lastPhoneSig) return; lastPhoneSig=sig;
+    list.innerHTML = cs.map(c=>{ const lm=c.msgs.at(-1); const u=unread(c);
+      return `<button class="row" data-c="${c.id}"><div class="av" style="background:${c.col}">${c.ini}</div><div class="tx"><b>${c.name}</b><span>${lm?(lm.who==='me'?'あなた：':'')+lm.text:''}</span></div><time>${lm&&lm.t!=null?hhmm(lm.t):''}</time>${u?`<span class="badge" style="position:static">${u}</span>`:''}</button>`;}).join('')
+      + (extra.length?`<div style="padding:8px 12px;font-size:12px;color:#7b818d;background:#f5f6f8">スタッフ（トークを始める）</div>`+extra.map(s=>`<button class="row" data-c="${s.id}"><div class="av" style="background:${s.col}">${s.name[0]}</div><div class="tx"><b>${s.full}</b><span>${TYPE_JP[s.type]}・${s.memo}</span></div></button>`).join(''):'');
+    list.querySelectorAll('.row').forEach(b=>b.onclick=()=>{ curChat=b.dataset.c; lastPhoneSig=''; renderPhone(); });
+    return;
+  }
+  const c=chat(curChat);
+  c.msgs.forEach(m=>{ if(m.who!=='me') m.seen=true; });
+  $('pTitle').textContent=c.name; $('pBack').style.display='block';
+  list.style.display='none'; ch.style.display='block';
+  const sig='C'+curChat+c.msgs.length+c.msgs.map(m=>m.read||0).join('')+JSON.stringify(c.choices.map(x=>x.label))+S.gaps.map(g=>+g.covered+(g.recruited?1:0)).join('')+Math.floor(S.t/5);
+  if(sig===lastPhoneSig) return; lastPhoneSig=sig;
+  let lastD=null;
+  ch.innerHTML=c.msgs.map(m=>{
+    let sep='';
+    if(m.d && m.d!==lastD){ lastD=m.d; const D=DAYS[m.d]; if(D) sep=`<div class="msg sys"><div class="bub">${D.md}（${D.dow}）</div></div>`; }
+    return sep+msgHTML(m);
+  }).join('') || '<div class="msg sys"><div class="bub">まだメッセージはありません</div></div>';
+  function msgHTML(m){
+    if(m.who==='sys') return `<div class="msg sys"><div class="bub">${m.text}</div></div>`;
+    if(m.who==='me'){
+      const rd = m.read? (curChat==='group'?`既読 ${m.read}`:'既読') : '';
+      return `<div class="msg me"><div class="meta">${rd}<br>${hhmm(m.t)}</div><div class="bub">${esc(m.text)}</div></div>`;
+    }
+    const st = m.who!=='them' ? SID[m.who] : null;
+    const col = st?st.col:c.col, ini = st?st.name[0]:c.ini;
+    return `<div class="msg"><div class="av" style="background:${col}">${ini}</div><div>${st?`<div class="who">${st.name}</div>`:''}<div style="display:flex;gap:6px;align-items:flex-end"><div class="bub">${esc(m.text)}</div><div class="meta">${hhmm(m.t)}</div></div></div></div>`;
+  }
+  ch.scrollTop=ch.scrollHeight;
+  // できること
+  const btns=[];
+  c.choices.forEach((o,i)=>btns.push({label:o.label, fn:()=>ACT[o.act](o.arg)}));
+  if(S.phase==='work'){
+    const open=S.gaps.map((g,i)=>({g,i})).filter(({g})=>!g.covered && g.e>S.t+20);
+    if(curChat==='group') open.forEach(({g,i})=>{ if(!g.recruited) btns.push({label:`代打を募集する（${SID[g.sid].name}さんの ${hhmm(g.e)}まで ${AREAS[g.area].name}）`, fn:()=>ACT.recruit({gap:i})}); });
+    const st=SID[curChat];
+    if(st){
+      open.forEach(({g,i})=>{
+        if(g.sid===curChat && g.kind==='noshow'){
+          btns.push({label:'「今どこ？」と送る', fn:()=>ACT.where({sid:curChat})});
+          btns.push({label:'電話をかける', fn:()=>{ S.busyUntil=Math.max(S.busyUntil,S.t)+2; applyEff({mental:-1}); sys(curChat,'📞 不在着信（応答なし）'); log(`${st.name}さんに電話。出ない`); }});
+        } else if(eligible(g).some(s=>s.id===curChat) && !(g.asked&&g.asked[curChat])){
+          btns.push({label:`${hhmm(g.e)}まで ${AREAS[g.area].name}に入れないか頼む`, fn:()=>ACT.ask({gap:i, sid:curChat})});
+        }
+      });
+      if(st.type==='hs' && open.some(({g})=>g.e>22*60 && g.sid!==curChat && st.sk[g.area])) btns.push({label:'（高校生は22時以降に働けないので頼めない）', fn:null});
+    }
+  }
+  act.innerHTML='';
+  if(btns.length){
+    act.style.display='block';
+    act.innerHTML='<div class="hint">返事・できること</div>';
+    btns.forEach(b=>{ const e=document.createElement('button'); e.textContent=b.label; if(!b.fn) e.disabled=true; else e.onclick=()=>{ b.fn(); lastPhoneSig=''; renderPhone(); renderBadge(); }; act.appendChild(e); });
+  } else { act.style.display='none'; }
+  if(st0(curChat)) act.insertAdjacentHTML('afterbegin', `<div class="hint">${SID[curChat].full}（${TYPE_JP[SID[curChat].type]}・${SID[curChat].age}歳）信頼 ${Math.round(S.trust[curChat])}　${SID[curChat].memo}</div>`), act.style.display='block';
+  renderBadge();
+}
+const st0=id=>!!SID[id];
+function esc(s){ return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+/* ================= 保存 ================= */
+const SAVE_KEY='tencho24-save-v1';
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function restart(){ localStorage.removeItem(SAVE_KEY); S=newState(); titleCard(); renderAll(); }
+
+function titleCard(){
+  S.phase='title';
+  const has=localStorage.getItem(SAVE_KEY);
+  showCard(`<div class="title-hero">24時間店長</div>
+    <div class="dim">試作版・最初の1週間</div>
+    <p>新卒1年目の4月。研修が終わったと思ったら、24時間営業のファミレス「○○食堂 駅前店」の店長を任された。</p>
+    <p>アルバイト16人。休みは週に1日。残業代は「管理職だから」出ない。</p>
+    <div class="box"><h4>遊び方</h4>
+      <p>・勤務中は時間がリアルに進みます（1倍で、1秒＝2分。1日はだいたい5分）。</p>
+      <p>・店の見取り図をタップすると、店長がそこに入って手伝います。混んでいる場所（赤）に入ると回りますが、<b>体力</b>が減ります。</p>
+      <p>・事務所では、日報・発注などの事務作業が進みます。終わらないまま帰ると、あとで困ります。</p>
+      <p>・欠勤の連絡や上司の指示は、右下の<b>つなぐ</b>（連絡アプリ）に来ます。代打は、グループで募集するか、個人に頼みます。</p>
+      <p>・体力かメンタルが0になったら、終わりです。ギリギリで1週間を乗り切ってください。</p>
+    </div>
+    <p class="dim">この話はフィクションです。でも、似たことは今日もどこかの店で起きています。</p>
+    <div class="acts">
+      ${has?'<button class="btn main" onclick="loadGame()">つづきから</button>':''}
+      <button class="btn ${has?'':'main'}" onclick="newGame()">はじめから</button>
+    </div>`);
+}
+function newGame(){ S=newState(); S.phase='morning'; morningIntro(); }
+function morningIntro(){
+  showCard(`<div class="when">${dayLabel()}</div><h2>初出勤</h2>
+    <p>前の店長は、先月「体調不良」で休職したらしい。引き継ぎのノートには「田中さんと加藤さんを頼れ」とだけ書いてあった。</p>
+    ${shiftTableHTML()}
+    <div class="acts"><button class="btn main" onclick="startDay()">出勤する</button></div>`);
+}
+function loadGame(){
+  try{ S=JSON.parse(localStorage.getItem(SAVE_KEY)); }catch(e){ return newGame(); }
+  if(S.phase==='off') return offStart(S.flags.lastSleep||480);
+  morningCard(S.flags.lastSleep||420, 0);
+}
+
+/* ================= つなぎこみ ================= */
+S=newState();
+document.querySelectorAll('.area').forEach(b=>b.onclick=()=>{
+  if(S.phase!=='work') return;
+  const a=b.dataset.a; if(S.loc===a) return;
+  if(S.t<S.busyUntil){ toast('店長','いまは手が離せない',{ms:1500}); return; }
+  S.loc=a; S.busyUntil=S.t+1; // 移動に1分
+  renderMap();
+});
+document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>{ S.speed=+b.dataset.s; renderTop(); });
+$('phoneBtn').onclick=()=>openPhone();
+$('pClose').onclick=closePhone;
+$('pBack').onclick=()=>{ curChat=null; lastPhoneSig=''; renderPhone(); };
+$('leaveBtn').onclick=()=>leaveWork(false);
+$('shiftBtn').onclick=()=>{
+  pauseSim(true);
+  showCard(`<div class="when">${dayLabel()}　${hm(S.t)}</div><h2>シフト表</h2>${shiftTableHTML()}<p class="dim">見ている間は、時間が止まります。</p><div class="acts"><button class="btn main" id="shClose">閉じる</button></div>`);
+  $('shClose').onclick=()=>{ hideCard(); pauseSim(false); };
+};
+setInterval(tick, 250);
+titleCard(); renderAll();
+</script>
+</body>
+</html>
