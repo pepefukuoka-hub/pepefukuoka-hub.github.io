@@ -10,79 +10,82 @@
 <style>
 :root{--bg:#14161b;--panel:#1d2027;--panel2:#252932;--fg:#e8eaee;--muted:#8d94a3;--line:#323743;
 --ok:#3fb27f;--warn:#e0a83a;--bad:#e2574c;--hp:#e2574c;--mt:#6c8cff;--ev:#e0a83a;--tr:#3fb27f;--line-green:#06c755}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;cursor:pointer}
-#app{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative}
-/* 上の帯 */
-#top{padding:8px 10px 6px;background:var(--panel);border-bottom:1px solid var(--line)}
+#app{max-width:620px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative}
+#top{padding:6px 10px 5px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
 #clockrow{display:flex;align-items:center;gap:8px}
-#date{font-size:13px;color:var(--muted)}
-#clock{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#date{font-size:12px;color:var(--muted);line-height:1.2}
+#clock{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
 #speed{margin-left:auto;display:flex;gap:4px}
-#speed button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:13px}
+#speed button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:13px}
 #speed button.on{background:#3a4050;border-color:#5a6378}
-#gauges{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin-top:6px}
-.g{display:flex;align-items:center;gap:6px;font-size:12px}
-.g b{width:5.2em;font-weight:500;color:var(--muted);white-space:nowrap}
-.g .bar{flex:1;height:8px;background:#0e1014;border-radius:4px;overflow:hidden}
+#gauges{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin-top:4px}
+.g{display:flex;align-items:center;gap:6px;font-size:11px}
+.g b{width:5.6em;font-weight:500;color:var(--muted);white-space:nowrap}
+.g .bar{flex:1;height:7px;background:#0e1014;border-radius:4px;overflow:hidden}
 .g .bar i{display:block;height:100%;border-radius:4px;transition:width .4s}
 .g span{width:2em;text-align:right;font-variant-numeric:tabular-nums}
-/* 見取り図 */
-#map{flex:1;min-height:0;padding:8px;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr .62fr;gap:6px}
-.area{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 7px;overflow:hidden;text-align:left;display:flex;flex-direction:column;gap:3px}
-.area.here{border-color:#f2f3f5;box-shadow:0 0 0 2px rgba(255,255,255,.15) inset}
-.area h3{margin:0;font-size:13px;display:flex;align-items:center;gap:4px}
-.area h3 em{font-style:normal;font-size:11px;color:var(--muted);font-weight:400;margin-left:auto}
-.area .chips{display:flex;flex-wrap:wrap;gap:3px}
-.chip{font-size:11px;background:#2d323d;border-radius:6px;padding:0 5px;line-height:18px}
-.chip.hs{background:#3b3252}.chip.sub{background:#24453a}.chip.miss{background:transparent;border:1px dashed var(--bad);color:var(--bad)}
-.load{margin-top:auto;height:6px;background:#0e1014;border-radius:3px;overflow:hidden}
-.load i{display:block;height:100%;transition:width .4s,background .4s}
-.area .st{font-size:11px;color:var(--muted)}
-.mgr{position:absolute;right:6px;bottom:14px;font-size:11px;background:#f2f3f5;color:#14161b;border-radius:10px;padding:1px 7px;font-weight:700}
-#a-office{grid-column:1;grid-row:1}
-#a-kitchen{grid-column:2/4;grid-row:1}
-#a-wash{grid-column:1;grid-row:2}
-#a-hall{grid-column:2/4;grid-row:2/4}
-#a-rest{grid-column:1;grid-row:3}
-#tables{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:4px 0}
-#tables i{aspect-ratio:1.4;border-radius:4px;background:#2a2e38}
-#tables i.on{background:#c9a86a}
-#entry{grid-column:1/4;grid-row:4;display:flex;gap:6px;align-items:stretch}
-#entry .box{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:12px;color:var(--muted);overflow:hidden}
-#entry .box b{color:var(--fg);font-weight:600}
-/* 下の帯 */
-#bottom{padding:6px 10px 8px;background:var(--panel);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
-#log{flex:1;min-width:0;font-size:12px;color:var(--muted);height:54px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+#view{position:relative;flex:none;height:56vh;min-height:300px;background:#0d0f13;overflow:hidden;touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;background:rgba(20,22,27,.82);color:#fff;line-height:16px}
+.lb.n{background:transparent;color:#dfe3ea;font-weight:500;text-shadow:0 1px 2px #000;font-size:10px}
+.lb.red{background:#c63d33}.lb.ylw{background:#b9851f}.lb.grn{background:#2b8a5b}.lb.blu{background:#2f5fb3}
+.lb .pb{display:block;height:3px;background:#0008;border-radius:2px;margin:1px 0 1px}
+.lb .pb i{display:block;height:100%;background:#fff;border-radius:2px}
+#joy{position:absolute;left:14px;bottom:14px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.5)}
+#actBtn{position:absolute;right:14px;bottom:18px;width:118px;min-height:96px;border-radius:22px;border:0;background:#e8eaee;color:#14161b;font-weight:800;font-size:14px;line-height:1.25;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#actBtn:disabled{background:rgba(255,255,255,.12);color:rgba(255,255,255,.45);box-shadow:none}
+#actBtn small{display:block;font-weight:500;font-size:11px;margin-top:3px;opacity:.75}
+#carry{position:absolute;left:10px;top:8px;font-size:12px;background:rgba(20,22,27,.8);border-radius:10px;padding:3px 9px}
+#viewBtns{position:absolute;right:10px;top:8px;display:flex;gap:6px}
+#viewBtns button{background:rgba(20,22,27,.8);border:1px solid #444b5a;border-radius:10px;font-size:12px;padding:4px 9px}
+#prog{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:170px;background:rgba(20,22,27,.85);border-radius:10px;padding:5px 8px;font-size:12px;text-align:center;display:none}
+#prog .pb{height:6px;background:#0e1014;border-radius:3px;margin-top:3px;overflow:hidden}
+#prog .pb i{display:block;height:100%;background:#e8eaee}
+#info{flex:1;min-height:0;overflow:auto;background:var(--bg);padding:6px 8px 8px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 6px;font-size:11px;color:var(--muted);line-height:1.3}
+.st b{display:block;color:var(--fg);font-size:15px}
+.st.bad b{color:var(--bad)}
+#row2{display:flex;gap:6px;margin-top:6px}
+#row2 .btn{flex:1;font-size:13px;padding:7px 4px}
+#phoneBtn{position:relative;background:var(--line-green)!important;border:0!important;color:#fff;font-weight:700}
+#phoneBtn .badge,.row .badge{position:absolute;top:-6px;right:-4px;background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;line-height:18px;min-width:18px;text-align:center}
+#staffList{margin-top:6px}
+.sr{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 6px;margin-top:4px;font-size:12px}
+.sr .nm{width:6.6em;flex:none;line-height:1.2}
+.sr .nm small{display:block;color:var(--muted);font-size:10px}
+.sr .doing{flex:1;color:var(--muted);font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr .ab{display:flex;gap:3px;flex:none}
+.sr .ab button{background:var(--panel2);border:1px solid var(--line);border-radius:7px;font-size:11px;padding:3px 6px}
+.sr .ab button.on{background:#e8eaee;color:#14161b;border-color:#e8eaee;font-weight:700}
+.sr.miss{border-style:dashed;border-color:var(--bad);color:#ffb3ab}
+#log{margin-top:6px;font-size:11px;color:var(--muted);background:var(--panel);border-radius:10px;padding:5px 8px;min-height:60px}
 #log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #log div:last-child{color:var(--fg)}
 .btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
 .btn.main{background:#e8eaee;color:#14161b;border-color:#e8eaee;font-weight:700}
-.btn.danger{border-color:var(--bad);color:#ffb3ab}
 .btn:disabled{opacity:.35}
-#phoneBtn{position:relative;background:var(--line-green);border:0;color:#fff;border-radius:14px;width:54px;height:54px;font-size:12px;font-weight:700;line-height:1.1}
-#phoneBtn .badge,.row .badge{position:absolute;top:-5px;right:-5px;background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;line-height:18px;min-width:18px;text-align:center}
-#leaveBtn{height:54px}
-/* トースト */
-#toasts{position:absolute;top:104px;left:8px;right:8px;z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}
-.toast{pointer-events:auto;background:rgba(36,40,49,.97);border:1px solid #444b5a;border-radius:12px;padding:8px 10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:tin .25s ease}
-.toast small{display:block;color:var(--line-green);font-size:11px;font-weight:700}
-.toast.alert small{color:var(--bad)}
+#toasts{position:absolute;top:118px;left:60px;right:60px;z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{pointer-events:auto;background:rgba(36,40,49,.93);border:1px solid #444b5a;border-radius:10px;padding:4px 9px;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:tin .25s ease}
+.toast small{display:inline;margin-right:6px;color:var(--line-green);font-size:11px;font-weight:700}
+.toast.alert small{color:#ff8d82}
 @keyframes tin{from{transform:translateY(-10px);opacity:0}}
-/* 重ねる画面 */
 .layer{position:absolute;inset:0;z-index:50;display:none;flex-direction:column;background:var(--bg)}
 .layer.show{display:flex}
-/* つなぐ（LINE風） */
 #phone{background:#f5f6f8;color:#1b1d22;z-index:60}
 #phone header{background:#2b2f38;color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px}
 #phone header b{font-size:16px}
 #phone header .x{margin-left:auto;background:none;border:0;color:#fff;font-size:15px}
 #phone header .bk{background:none;border:0;color:#fff;font-size:20px;padding:0 6px 0 0}
 #plist{flex:1;overflow:auto;background:#fff}
-.row{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #eceef1;background:#fff;width:100%;border-left:0;border-right:0;border-top:0;text-align:left;color:#1b1d22}
+.row{position:relative;display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #eceef1;background:#fff;width:100%;border-left:0;border-right:0;border-top:0;text-align:left;color:#1b1d22}
 .av{position:relative;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex:none}
 .row .tx{flex:1;min-width:0}
 .row .tx b{display:block;font-size:14px}
@@ -93,8 +96,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .msg .bub{max-width:72%;background:#fff;border-radius:16px;padding:7px 11px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 .msg .who{font-size:11px;color:#1d2a3d;margin:0 0 2px 4px}
 .msg .meta{font-size:10px;color:#1d2a3d;line-height:1.2;text-align:right;white-space:nowrap}
-.msg.me{justify-content:flex-end}
-.msg.me .bub{background:#8de055}
+.msg.mine{justify-content:flex-end}
+.msg.mine .bub{background:#8de055}
 .msg.sys{justify-content:center}
 .msg.sys .bub{background:rgba(0,0,0,.25);color:#fff;font-size:11px;padding:3px 10px}
 .msg .av{width:32px;height:32px;font-size:12px}
@@ -102,7 +105,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pact button{display:block;width:100%;text-align:left;background:#f1f3f5;border:1px solid #dfe2e6;border-radius:12px;padding:9px 12px;margin:4px 0;font-size:14px;color:#1b1d22}
 #pact button:disabled{opacity:.4}
 #pact .hint{font-size:12px;color:#7b818d;padding:2px 4px}
-/* 電話 */
 #call{z-index:70;background:linear-gradient(#2a2f3a,#14161b);align-items:center;justify-content:flex-start;padding:40px 20px 24px;overflow:auto}
 #call .cav{width:96px;height:96px;font-size:34px;margin-top:10px}
 #call h2{margin:12px 0 0;font-size:22px}
@@ -112,7 +114,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #call .ch button{background:#2f3542;border:1px solid #444b5a;border-radius:14px;padding:12px;text-align:left;font-size:15px}
 #call .ch button.ans{background:#2f9e58;border-color:#2f9e58;text-align:center;font-weight:700}
 #call .ch button.dec{background:#c24b40;border-color:#c24b40;text-align:center;font-weight:700}
-/* カード画面（朝・夜・休日・結果） */
 #card{padding:18px 16px;overflow:auto}
 #card h2{margin:4px 0 2px;font-size:22px}
 #card .when{color:var(--muted);font-size:13px}
@@ -137,7 +138,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tl i.s{background:#3f8a6b}
 .title-hero{font-size:30px;font-weight:800;letter-spacing:.04em;margin:30px 0 4px}
 .dim{color:var(--muted);font-size:13px}
-#tired{position:absolute;inset:0;pointer-events:none;z-index:30;box-shadow:inset 0 0 0 0 rgba(0,0,0,0);transition:box-shadow 1s}
+.flow{font-size:13px;line-height:1.7}
+#tired{position:absolute;inset:0;pointer-events:none;z-index:30;transition:box-shadow 1s}
 </style>
 </head>
 <body>
@@ -146,7 +148,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div id="clockrow">
       <div><div id="date">-</div><div id="clock">--:--</div></div>
       <div id="speed">
-        <button data-s="0">⏸</button><button data-s="1" class="on">1倍</button><button data-s="2">2倍</button><button data-s="4">4倍</button>
+        <button data-s="0">⏸</button><button data-s="1" class="on">1倍</button><button data-s="2">2倍</button><button data-s="6">早送り</button>
       </div>
     </div>
     <div id="gauges">
@@ -157,98 +159,83 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
   </div>
 
-  <div id="map">
-    <button class="area" id="a-office" data-a="office"></button>
-    <button class="area" id="a-kitchen" data-a="kitchen"></button>
-    <button class="area" id="a-wash" data-a="wash"></button>
-    <button class="area" id="a-hall" data-a="hall"></button>
-    <button class="area" id="a-rest" data-a="rest"></button>
-    <div id="entry">
-      <div class="box" id="sales"></div>
-      <div class="box" id="ot"></div>
-      <button class="btn" id="shiftBtn" style="font-size:12px">シフト表</button>
-    </div>
+  <div id="view">
+    <div id="labels"></div>
+    <div id="carry">手ぶら</div>
+    <div id="viewBtns"><button id="camBtn">全体を見る</button></div>
+    <div id="prog"><span id="progT"></span><div class="pb"><i id="progB"></i></div></div>
+    <div id="joy"><div id="knob"></div></div>
+    <button id="actBtn" disabled>近づくと<br>仕事ができる</button>
   </div>
 
-  <div id="bottom">
+  <div id="info">
+    <div id="stats"></div>
+    <div id="row2">
+      <button class="btn" id="shiftBtn">シフト表</button>
+      <button class="btn" id="leaveBtn" disabled>退勤</button>
+      <button class="btn" id="phoneBtn">つなぐ<span class="badge" id="pBadge" style="display:none"></span></button>
+    </div>
+    <div id="staffList"></div>
     <div id="log"></div>
-    <button class="btn" id="leaveBtn" disabled>退勤</button>
-    <button id="phoneBtn">つなぐ<span class="badge" id="pBadge" style="display:none"></span></button>
   </div>
 
   <div id="toasts"></div>
   <div id="tired"></div>
 
-  <!-- つなぐ（LINE風の連絡アプリ） -->
   <div class="layer" id="phone">
     <header><button class="bk" id="pBack" style="display:none">‹</button><b id="pTitle">つなぐ</b><button class="x" id="pClose">閉じる</button></header>
     <div id="plist"></div>
     <div id="pchat"></div>
     <div id="pact"></div>
   </div>
-
-  <!-- 電話 -->
   <div class="layer" id="call"></div>
-
-  <!-- 朝・夜・休日・結果 -->
   <div class="layer" id="card"></div>
 </div>
 
-<script>
-'use strict';
-/* ================= データ ================= */
-const AREAS = {
-  office:{name:'事務所', drain:0.05},
-  kitchen:{name:'厨房', drain:0.15},
-  hall:{name:'ホール・レジ', drain:0.13},
-  wash:{name:'洗い場', drain:0.12},
-  rest:{name:'休憩室', drain:-0.18},
-};
-const WORK = {hall:2.65, kitchen:2.4, wash:1.3};   // 客1人あたりの仕事量
-const MGR_SKILL = 1.3;
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
 
-// 型: hs=高校生 uni=大学生 part=パート free=フリーター
+/* ================= スタッフ・日程 ================= */
 const STAFF = [
-  {id:'tanaka',   name:'田中',   full:'田中 美和',   type:'part', age:44, sk:{hall:1.3}, trust:66, col:'#d98a5f', memo:'ホールの柱。頼みやすいが、小学生の子どもが2人'},
-  {id:'suzuki',   name:'鈴木',   full:'鈴木 和子',   type:'part', age:58, sk:{kitchen:1.4,wash:1.0}, trust:52, col:'#b9785c', memo:'厨房のベテラン。前の店長より長くいる。頭が上がらない'},
-  {id:'takahashi',name:'高橋',   full:'高橋 翔',     type:'free', age:27, sk:{kitchen:1.2,hall:1.0}, trust:58, col:'#5f8fd9', memo:'夕方から閉店前まで。なんでもできるが、頼まれすぎて少し疲れている'},
-  {id:'sato',     name:'佐藤',   full:'佐藤 結衣',   type:'hs',   age:16, sk:{hall:0.8}, trust:48, col:'#c65fd9', memo:'高1。寝坊が多い'},
-  {id:'ito',      name:'伊藤',   full:'伊藤 蓮',     type:'hs',   age:17, sk:{wash:0.9,hall:0.7}, trust:40, col:'#8f5fd9', memo:'高2。口数が少ない。最近元気がない'},
-  {id:'watanabe', name:'渡辺',   full:'渡辺 大輝',   type:'uni',  age:20, sk:{kitchen:1.0}, trust:45, col:'#5fbfd9', memo:'大学2年。急に休む'},
-  {id:'nakamura', name:'中村',   full:'中村 さくら', type:'uni',  age:21, sk:{hall:1.0}, trust:60, col:'#d95f8a', memo:'大学3年。しっかり者。就活が始まる'},
-  {id:'kobayashi',name:'小林',   full:'小林 健',     type:'uni',  age:19, sk:{wash:0.9,kitchen:0.7}, trust:50, col:'#5fd9a6', memo:'大学1年。入って2か月'},
-  {id:'kato',     name:'加藤',   full:'加藤 修',     type:'part', age:62, sk:{wash:1.0}, trust:72, col:'#9aa35f', memo:'定年後のパート。穏やか。何かと助けてくれる'},
-  {id:'yoshida',  name:'吉田',   full:'吉田 真由美', type:'part', age:39, sk:{kitchen:1.1,hall:0.9}, trust:55, col:'#d9b95f', memo:'厨房。発注も手伝ってくれる'},
-  {id:'yamada',   name:'山田',   full:'山田 隼人',   type:'free', age:31, sk:{kitchen:1.2}, trust:50, col:'#6f7fa3', memo:'深夜の厨房。無口'},
-  {id:'matsumoto',name:'松本',   full:'松本 リン',   type:'free', age:23, sk:{hall:1.0,kitchen:0.9}, trust:57, col:'#5fd96a', memo:'留学から就職した。日本語が上手。夕方から深夜前まで'},
-  {id:'inoue',    name:'井上',   full:'井上 美咲',   type:'hs',   age:16, sk:{hall:0.7}, trust:52, col:'#e07fb5', memo:'高1。入って3週間'},
-  {id:'kimura',   name:'木村',   full:'木村 陽介',   type:'uni',  age:22, sk:{kitchen:1.0,wash:0.9}, trust:54, col:'#5f9fd9', memo:'大学4年。卒論がある'},
-  {id:'hayashi',  name:'林',     full:'林 さとみ',   type:'part', age:47, sk:{hall:1.1}, trust:58, col:'#d9795f', memo:'昼のホール。17時に必ず帰る（介護）'},
-  {id:'saito',    name:'斎藤',   full:'斎藤 拓海',   type:'free', age:25, sk:{hall:1.0,kitchen:1.0}, trust:50, col:'#7f8fbf', memo:'深夜のホール。バンドをやっている'},
+  {id:'tanaka',   name:'田中', full:'田中 美和',   type:'part', age:44, sk:{hall:1.3}, trust:66, col:'#d98a5f', memo:'ホールの柱。頼みやすいが、小学生の子どもが2人'},
+  {id:'suzuki',   name:'鈴木', full:'鈴木 和子',   type:'part', age:58, sk:{kitchen:1.4,wash:1.0}, trust:52, col:'#b9785c', memo:'厨房のベテラン。前の店長より長くいる。頭が上がらない'},
+  {id:'takahashi',name:'高橋', full:'高橋 翔',     type:'free', age:27, sk:{kitchen:1.2,hall:1.0}, trust:58, col:'#5f8fd9', memo:'夕方から閉店前まで。なんでもできるが、頼まれすぎて少し疲れている'},
+  {id:'sato',     name:'佐藤', full:'佐藤 結衣',   type:'hs',   age:16, sk:{hall:0.8}, trust:48, col:'#c65fd9', memo:'高1。寝坊が多い'},
+  {id:'ito',      name:'伊藤', full:'伊藤 蓮',     type:'hs',   age:17, sk:{wash:0.9,hall:0.7}, trust:40, col:'#8f5fd9', memo:'高2。口数が少ない。最近元気がない'},
+  {id:'watanabe', name:'渡辺', full:'渡辺 大輝',   type:'uni',  age:20, sk:{kitchen:1.0}, trust:45, col:'#5fbfd9', memo:'大学2年。急に休む'},
+  {id:'nakamura', name:'中村', full:'中村 さくら', type:'uni',  age:21, sk:{hall:1.0}, trust:60, col:'#d95f8a', memo:'大学3年。しっかり者。就活が始まる'},
+  {id:'kobayashi',name:'小林', full:'小林 健',     type:'uni',  age:19, sk:{wash:0.9,kitchen:0.7}, trust:50, col:'#5fd9a6', memo:'大学1年。入って2か月'},
+  {id:'kato',     name:'加藤', full:'加藤 修',     type:'part', age:62, sk:{wash:1.0}, trust:72, col:'#9aa35f', memo:'定年後のパート。穏やか。何かと助けてくれる'},
+  {id:'yoshida',  name:'吉田', full:'吉田 真由美', type:'part', age:39, sk:{kitchen:1.1,hall:0.9}, trust:55, col:'#d9b95f', memo:'厨房。発注も手伝ってくれる'},
+  {id:'yamada',   name:'山田', full:'山田 隼人',   type:'free', age:31, sk:{kitchen:1.2}, trust:50, col:'#6f7fa3', memo:'深夜の厨房。無口'},
+  {id:'matsumoto',name:'松本', full:'松本 リン',   type:'free', age:23, sk:{hall:1.0,kitchen:0.9}, trust:57, col:'#5fd96a', memo:'留学から就職した。日本語が上手。夕方から深夜前まで'},
+  {id:'inoue',    name:'井上', full:'井上 美咲',   type:'hs',   age:16, sk:{hall:0.7}, trust:52, col:'#e07fb5', memo:'高1。入って3週間'},
+  {id:'kimura',   name:'木村', full:'木村 陽介',   type:'uni',  age:22, sk:{kitchen:1.0,wash:0.9}, trust:54, col:'#5f9fd9', memo:'大学4年。卒論がある'},
+  {id:'hayashi',  name:'林',   full:'林 さとみ',   type:'part', age:47, sk:{hall:1.1}, trust:58, col:'#d9795f', memo:'昼のホール。17時に必ず帰る（介護）'},
+  {id:'saito',    name:'斎藤', full:'斎藤 拓海',   type:'free', age:25, sk:{hall:1.0,kitchen:1.0}, trust:50, col:'#7f8fbf', memo:'深夜のホール。バンドをやっている'},
 ];
 const SID = Object.fromEntries(STAFF.map(s=>[s.id,s]));
 const TYPE_JP = {hs:'高校生',uni:'大学生',part:'パート',free:'フリーター'};
-
+const AREA_JP = {kitchen:'厨房', hall:'ホール', wash:'洗い場'};
 const DAYS = [null,
   {md:'4/12', dow:'月', type:'work', mult:1.0},
   {md:'4/13', dow:'火', type:'work', mult:1.0},
   {md:'4/14', dow:'水', type:'work', mult:1.05},
   {md:'4/15', dow:'木', type:'off'},
   {md:'4/16', dow:'金', type:'work', mult:1.1, dinner:1.25},
-  {md:'4/17', dow:'土', type:'work', mult:1.35},
-  {md:'4/18', dow:'日', type:'work', mult:1.4},
+  {md:'4/17', dow:'土', type:'work', mult:1.3},
+  {md:'4/18', dow:'日', type:'work', mult:1.35},
 ];
 const WORK_START = 9*60, WORK_END = 18*60;
 
 function shiftsFor(d){
-  const E = (sid,area,s,e,extra)=>Object.assign({sid,area,s:s*60,e:e*60,status:'sched'},extra||{});
+  const E = (sid,area,s,e)=>({sid,area,s:s*60,e:e*60,status:'sched'});
   const L = [
     E('suzuki','kitchen',9,15), E('yoshida','kitchen',10,16), E('takahashi','kitchen',15,24),
     E('tanaka','hall',9,15), E('hayashi','hall',11,17), E('matsumoto','hall',15,24),
     E('kato','wash',10,15),
     E('yamada','kitchen',22,33), E('saito','hall',22,33),
   ];
-  // 夕方の学生
   const eve = {
     1:[['watanabe','kitchen'],['nakamura','hall'],['inoue','hall'],['kobayashi','wash']],
     2:[['kimura','kitchen'],['sato','hall'],['inoue','hall'],['kobayashi','wash']],
@@ -258,29 +245,24 @@ function shiftsFor(d){
     7:[['kimura','kitchen'],['nakamura','hall'],['inoue','hall'],['kobayashi','wash'],['watanabe','kitchen']],
   }[d]||[];
   eve.forEach(([sid,a])=>L.push(E(sid,a,17,22)));
-  if(d===6||d===7){ // 週末の昼の増員
+  if(d===6||d===7){
     L.push(E('kimura','kitchen',10,16)); L.push(E('nakamura','hall',10,16)); L.push(E('kobayashi','wash',11,17));
-    if(S.flags.cut){ // 上司の指示で夕方を1人削った
-      const i = L.findIndex(x=>x.area==='hall'&&x.s===17*60); if(i>=0) L.splice(i,1);
-    }
+    if(S.flags.cut){ const i=L.findIndex(x=>x.area==='hall'&&x.s===17*60); if(i>=0) L.splice(i,1); }
   }
-  // 台本: 2日目 佐藤が来ない、6日目 伊藤が来ない（バックレ）
   if(d===2) L.forEach(x=>{if(x.sid==='sato') x.noshow='late';});
   if(d===6) L.forEach(x=>{if(x.sid==='ito') x.noshow='quit';});
   return L.filter(x=>!(S.quit||[]).includes(x.sid));
 }
 
-/* ================= 状態 ================= */
+/* ================= 状態（保存するもの） ================= */
 let S;
 function newState(){
   return {
     day:1, phase:'title', t:WORK_START,
     hp:88, mental:78, eval:50,
     trust:Object.fromEntries(STAFF.map(s=>[s.id,s.trust])),
-    loc:'office', busyUntil:0,
-    q:{hall:0,kitchen:0,wash:0}, acc:0, occ:0, office:100,
-    sales:0, cust:0, walk:0, complaints:0, restMin:0,
-    entries:[], gaps:[], pending:[], callout:null,
+    office:90, sales:0, cust:0, walk:0, complaints:0, restMin:0, burnt:0,
+    entries:[], gaps:[], pending:[],
     chats:{}, flags:{}, quit:[], log:[],
     week:{sales:0,labor:0,ot:0,complaints:0,walk:0,days:[]},
     speed:1, leaveT:null, offRest:1, offBlock:0,
@@ -292,32 +274,30 @@ const $ = id=>document.getElementById(id);
 const rnd = (a,b)=>a+Math.random()*(b-a);
 const clamp = (v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 const pick = a=>a[Math.floor(Math.random()*a.length)];
-function hm(t){ t=Math.round(t); const n=t>=1440; t%=1440; return (n?'翌':'')+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); }
-function hhmm(t){ return hm(t).replace('翌',''); }
+function hm(t){ t=Math.floor(t); const n=t>=1440; t%=1440; return (n?'翌':'')+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); }
+const hhmm = t=>hm(t).replace('翌','');
 const yen = n=>'¥'+Math.round(n).toLocaleString();
-const avgTrust = ()=>Math.round(STAFF.filter(s=>!S.quit.includes(s.id)).reduce((a,s)=>a+S.trust[s.id],0)/STAFF.filter(s=>!S.quit.includes(s.id)).length);
+const active = ()=>STAFF.filter(s=>!S.quit.includes(s.id));
+const avgTrust = ()=>Math.round(active().reduce((a,s)=>a+S.trust[s.id],0)/active().length);
 function dayLabel(d=S.day){ const D=DAYS[d]; return D?`${D.md}（${D.dow}）  ${d}日目`:''; }
+function absT(){ return (S.day||0)*2000+S.t; }
 
-function log(text, alert){
-  S.log.push(hm(S.t)+'  '+text); if(S.log.length>30) S.log.shift();
-  renderLog();
-}
+function log(text){ S.log.push(hm(S.t)+'  '+text); if(S.log.length>30) S.log.shift(); renderLog(); }
 function toast(title, text, opts={}){
   const el=document.createElement('div'); el.className='toast'+(opts.alert?' alert':'');
   el.innerHTML=`<small>${title}</small>${text}`;
   if(opts.chat) el.onclick=()=>{openPhone(opts.chat); el.remove();};
   $('toasts').appendChild(el);
   setTimeout(()=>el.remove(), opts.ms||4500);
-  while($('toasts').children.length>3) $('toasts').firstChild.remove();
+  while($('toasts').children.length>2) $('toasts').firstChild.remove();
 }
-
 function applyEff(e){
-  if(!e) return;
+  if(!e) return '';
   const sh=[];
   if(e.hp){S.hp=clamp(S.hp+e.hp); sh.push(`体力${e.hp>0?'+':''}${Math.round(e.hp)}`);}
   if(e.mental){S.mental=clamp(S.mental+e.mental); sh.push(`メンタル${e.mental>0?'+':''}${Math.round(e.mental)}`);}
   if(e.eval){S.eval=clamp(S.eval+e.eval); sh.push(`評価${e.eval>0?'+':''}${e.eval}`);}
-  if(e.trust) for(const k in e.trust){ S.trust[k]=clamp(S.trust[k]+e.trust[k]); }
+  if(e.trust) for(const k in e.trust) S.trust[k]=clamp(S.trust[k]+e.trust[k]);
   if(e.flags) Object.assign(S.flags,e.flags);
   if(e.office) S.office+=e.office;
   if(e.rest!=null) S.offRest=Math.max(0,S.offRest+e.rest);
@@ -325,7 +305,7 @@ function applyEff(e){
   return sh.join(' ');
 }
 
-/* ================= つなぐ（チャット） ================= */
+/* ================= つなぐ（LINE風） ================= */
 const CHAT_DEF = {
   group:{name:'○○食堂 駅前店（18）', col:'#06c755', ini:'店'},
   boss:{name:'黒田（エリアマネージャー）', col:'#3a3f4b', ini:'黒'},
@@ -341,58 +321,50 @@ function chat(id){
   }
   return S.chats[id];
 }
-// 相手からの発言
+let phoneOpen=false, curChat=null, lastPhoneSig='';
 function say(cid, text, o={}){
   const c=chat(cid);
   c.msgs.push({who:o.who||'them', text, t:o.t!=null?o.t:S.t, seen:false, d:S.day});
   c.last=absT();
   if(o.choices) c.choices=o.choices;
-  if(!o.quiet && !(phoneOpen && curChat===cid)) toast('つなぐ ・ '+(o.who&&o.who!=='them'?SID[o.who]?.name||o.who:c.name), text.length>40?text.slice(0,40)+'…':text, {chat:cid});
-  if(phoneOpen && curChat===cid){ c.msgs.forEach(m=>m.seen=true); }
-  renderPhone(); renderBadge();
+  if(!o.quiet && !(phoneOpen && curChat===cid)) toast('つなぐ ・ '+(o.who&&o.who!=='them'?(SID[o.who]?.name||o.who):c.name), text.length>40?text.slice(0,40)+'…':text, {chat:cid});
+  if(phoneOpen && curChat===cid) c.msgs.forEach(m=>m.seen=true);
+  lastPhoneSig=''; renderPhone(); renderBadge();
 }
-function mine(cid, text, read){
-  const c=chat(cid); c.msgs.push({who:'me', text, t:S.t, read: read||0, d:S.day}); c.last=absT(); renderPhone();
-  return c.msgs.length-1;
-}
-function sys(cid, text){ const c=chat(cid); c.msgs.push({who:'sys', text, t:S.t, d:S.day}); renderPhone(); }
-function unread(c){ return c.msgs.filter(m=>m.who!=='me'&&m.who!=='sys'&&!m.seen).length; }
-function later(delay, act, arg){ S.pending.push({at:S.t+delay, act, arg}); }
+function mine(cid, text, read){ const c=chat(cid); c.msgs.push({who:'me', text, t:S.t, read:read||0, d:S.day}); c.last=absT(); lastPhoneSig=''; renderPhone(); return c.msgs.length-1; }
+function sys(cid, text){ chat(cid).msgs.push({who:'sys', text, t:S.t, d:S.day}); lastPhoneSig=''; renderPhone(); }
+const unread = c=>c.msgs.filter(m=>m.who!=='me'&&m.who!=='sys'&&!m.seen).length;
+const totalUnread = ()=>Object.values(S.chats).reduce((a,c)=>a+unread(c),0);
+function later(delayMin, act, arg){ S.pending.push({at:S.t+delayMin, act, arg}); }
 
-// 選択肢の処理（保存できるように、文字の名前で呼ぶ）
 const ACT = {
-  // 汎用: 自分の返事 → 効果 → 相手の返事
+  noop(){},
   reply(a){
     const c=chat(a.cid); c.choices=[];
     if(a.text) mine(a.cid, a.text, a.read!=null?a.read:1);
     const sh=applyEff(a.eff); if(sh) log(`${c.name}：${sh}`);
     if(a.then) a.then.forEach(n=>{ if(S.phase==='work') later(n.delay||rnd(2,8), n.act||'say', n.arg); else ACT[n.act||'say'](n.arg); });
     if(a.gap!=null) S.gaps[a.gap].replied=true;
-    renderPhone();
+    lastPhoneSig=''; renderPhone();
   },
   say(a){ say(a.cid, a.text, {choices:a.choices, who:a.who}); if(a.eff) applyEff(a.eff); },
-  readMark(a){ const m=chat(a.cid).msgs[a.i]; if(m){ m.read=a.n; renderPhone(); } },
-  // 代打の募集（グループ）
+  readMark(a){ const m=chat(a.cid).msgs[a.i]; if(m){ m.read=a.n; lastPhoneSig=''; renderPhone(); } },
   recruit(a){
     const g=S.gaps[a.gap]; if(g.covered) return;
     g.recruited=true;
-    const i=mine('group', `【代打募集】今日 ${hhmm(Math.max(g.s,S.t+30))}〜${hhmm(g.e)} ${AREAS[g.area].name}に入れる人いませんか🙏`, 0);
-    // 既読だけ、だんだん増える
+    const i=mine('group', `【代打募集】今日 ${hhmm(Math.max(g.s,S.t+30))}〜${hhmm(g.e)} ${AREA_JP[g.area]}に入れる人いませんか🙏`, 0);
     let n=0; for(let k=1;k<=6;k++){ n+=Math.ceil(rnd(1,3)); later(k*rnd(3,7), 'readMark', {cid:'group', i, n:Math.min(n,17)}); }
     const cands = eligible(g).sort(()=>Math.random()-.5);
     let who=null;
     for(const s of cands){ if(Math.random() < (S.trust[s.id]-35)/140){ who=s; break; } }
-    if(who) later(rnd(10,35),'groupYes',{gap:a.gap, sid:who.id});
-    else later(50,'groupNone',{gap:a.gap});
+    if(who) later(rnd(10,35),'groupYes',{gap:a.gap, sid:who.id}); else later(50,'groupNone',{gap:a.gap});
     log('グループに代打募集を出した');
   },
   groupYes(a){
     const g=S.gaps[a.gap]; if(g.covered) return;
     const s=SID[a.sid];
     const lines={part:'私でよければ入れます。準備して行きます', free:'入れますよー。1時間後くらいになります', uni:'行けます！バイク飛ばします', hs:'入れます！'};
-    say('group', lines[s.type], {who:a.sid, choices:[
-      {label:`${s.name}さんにお願いする`, act:'cover', arg:{gap:a.gap, sid:a.sid, cid:'group', text:`${s.name}さん、ありがとうございます！お願いします🙇`}},
-    ]});
+    say('group', lines[s.type], {who:a.sid, choices:[{label:`${s.name}さんにお願いする`, act:'cover', arg:{gap:a.gap, sid:a.sid, cid:'group', text:`${s.name}さん、ありがとうございます！お願いします🙇`}}]});
   },
   groupNone(a){
     const g=S.gaps[a.gap]; if(g.covered) return;
@@ -400,26 +372,22 @@ const ACT = {
     toast('つなぐ ・ 店舗グループ','（既読はついているが、誰からも返事がない）',{chat:'group'});
     applyEff({mental:-3});
   },
-  // 個別に頼む
   ask(a){
     const g=S.gaps[a.gap]; if(g.covered) return;
-    const s=SID[a.sid]; chat(a.sid).choices=[];
+    chat(a.sid).choices=[];
     g.asked=g.asked||{}; g.asked[a.sid]=1;
-    S.flags['ask_'+a.sid]=(S.flags['ask_'+a.sid]||0)+1;
-    const cnt=S.flags['ask_'+a.sid];
-    const i=mine(a.sid, `お疲れさまです。急で申し訳ないんだけど、今日 ${hhmm(Math.max(g.s,S.t+30))}〜${hhmm(g.e)} ${AREAS[g.area].name}に入れないかな？`, 0);
+    const cnt=S.flags['ask_'+a.sid]=(S.flags['ask_'+a.sid]||0)+1;
+    const i=mine(a.sid, `お疲れさまです。急で申し訳ないんだけど、今日 ${hhmm(Math.max(g.s,S.t+30))}〜${hhmm(g.e)} ${AREA_JP[g.area]}に入れないかな？`, 0);
     later(rnd(2,10),'readMark',{cid:a.sid,i,n:1});
-    const p=(S.trust[a.sid]-25)/95 - (cnt-1)*0.22;
+    const p=(S.trust[a.sid]-25)/95-(cnt-1)*0.22;
     applyEff({trust:{[a.sid]:-2}});
     later(rnd(5,22), Math.random()<p?'askYes':'askNo', {gap:a.gap, sid:a.sid, cnt});
   },
   askYes(a){
-    const g=S.gaps[a.gap]; const s=SID[a.sid];
+    const g=S.gaps[a.gap], s=SID[a.sid];
     if(g.covered){ say(a.sid,'入れますよ！…あ、もう見つかりました？'); return; }
     const L={part:'わかりました。子どもを預けてから行くので、少し遅れます', free:'いいっすよ。今から準備します', uni:'行けます。30分くらいで着きます', hs:'行けます！親に言ってから向かいます'};
-    say(a.sid, (a.cnt>1?'…またですか。まあ、いいですけど。':'')+L[s.type], {choices:[
-      {label:'ありがとう、お願いします', act:'cover', arg:{gap:a.gap, sid:a.sid, cid:a.sid, text:'本当に助かります。ありがとう！'}},
-    ]});
+    say(a.sid, (a.cnt>1?'…またですか。まあ、いいですけど。':'')+L[s.type], {choices:[{label:'ありがとう、お願いします', act:'cover', arg:{gap:a.gap, sid:a.sid, cid:a.sid, text:'本当に助かります。ありがとう！'}}]});
   },
   askNo(a){
     const s=SID[a.sid];
@@ -428,18 +396,16 @@ const ACT = {
     if(a.cnt>1) applyEff({trust:{[a.sid]:-3}});
   },
   cover(a){
-    const g=S.gaps[a.gap]; if(g.covered){ return; }
-    const c=chat(a.cid); c.choices=[];
+    const g=S.gaps[a.gap]; if(g.covered) return;
+    chat(a.cid).choices=[];
     mine(a.cid, a.text, 1);
     const arrive=Math.max(g.s, S.t+rnd(30,55));
     S.entries.push({sid:a.sid, area:g.area, s:arrive, e:g.e, status:'sched', sub:true});
     g.covered=true; g.by=a.sid;
     applyEff({trust:{[a.sid]:1}, mental:3});
     log(`代打：${SID[a.sid].name}さんが ${hhmm(arrive)} から入ってくれる`);
-    renderMap();
   },
-  // 来ない人へ
-  where(a){ chat(a.sid).choices=[]; mine(a.sid, pick(['今どこ？','シフト入ってるけど大丈夫？','連絡ください'])); S.flags['where_'+a.sid]=(S.flags['where_'+a.sid]||0)+1; renderPhone(); },
+  where(a){ chat(a.sid).choices=[]; mine(a.sid, pick(['今どこ？','シフト入ってるけど大丈夫？','連絡ください'])); },
   lateCome(a){
     const g=S.gaps[a.gap]; chat(a.sid).choices=[];
     mine(a.sid, a.text, 1);
@@ -449,126 +415,409 @@ const ACT = {
     log(`${SID[a.sid].name}さんが ${hhmm(arrive)} ごろ来る`);
   },
   noshowLate(a){
-    const g=S.gaps[a.gap];
-    // 既読がつく
     chat(a.sid).msgs.forEach(m=>{ if(m.who==='me') m.read=1; });
     say(a.sid,'すみません！！寝てました…今から行っても大丈夫ですか', {choices:[
       {label:'急いで来て（気をつけて）', act:'lateCome', arg:{gap:a.gap, sid:a.sid, text:'わかった。急がなくていいから、気をつけて来て', eff:{trust:{[a.sid]:4}}}},
-      {label:'遅刻の理由をきつく叱る', act:'lateCome', arg:{gap:a.gap, sid:a.sid, text:'1時間以上遅刻だよ。みんなに迷惑がかかってる。すぐ来て', eff:{trust:{[a.sid]:-6}, mental:-1}}},
+      {label:'遅刻をきつく叱る', act:'lateCome', arg:{gap:a.gap, sid:a.sid, text:'1時間以上遅刻だよ。みんなに迷惑がかかってる。すぐ来て', eff:{trust:{[a.sid]:-6}, mental:-1}}},
       {label:'今日はもういい、と返す', act:'reply', arg:{cid:a.sid, text:'今日はもういいです。次から気をつけて', eff:{trust:{[a.sid]:-8}}}},
     ]});
   },
-  // 店から欠員・欠品などの続き
 };
-
 function eligible(g){
   const working = S.entries.filter(x=>!['absent','noshow'].includes(x.status) && x.s<g.e && x.e>Math.max(g.s,S.t));
   return STAFF.filter(s=>{
-    if(s.id===g.sid || S.quit.includes(s.id)) return false;
-    if(!s.sk[g.area]) return false;
-    if(s.type==='hs' && g.e>22*60) return false; // 18歳未満は22時以降は働けない
+    if(s.id===g.sid || S.quit.includes(s.id) || !s.sk[g.area]) return false;
+    if(s.type==='hs' && g.e>22*60) return false;   // 18歳未満は22時以降働けない（労基法61条）
     if(working.some(x=>x.sid===s.id)) return false;
-    if(['yamada','saito'].includes(s.id)) return false; // 深夜の人は昼に寝ている
+    if(['yamada','saito'].includes(s.id)) return false;
     return true;
   });
 }
 
-/* ================= シミュレーション ================= */
-function arrivalRate(t){
-  const h=t/60; const D=DAYS[S.day];
-  let r = h<10?0.3: h<11?0.4: h<12?0.85: h<13?1.1: h<14?0.8: h<17?0.35: h<18?0.55: h<20?0.95: h<21?0.7: h<22?0.45: 0.25;
+/* ================= 店の配置（メートル） ================= */
+// x: 西 -12 〜 東 12、z: 北 -8 〜 南 8。北が厨房、南がホール。
+const X0=-12, Z0=-8, GW=48, GH=32, CELL=0.5;
+const OBST=[];
+const wall=(x1,z1,x2,z2)=>OBST.push([x1,z1,x2,z2,'wall']);
+wall(-12.2,-8.2,12.2,-8); wall(-12.2,8,12.2,8.2); wall(-12.2,-8.2,-12,8.2); wall(12,-8.2,12.2,5); wall(12,7,12.2,8.2);
+wall(-12,-3.6,-10.6,-3.4); wall(-9.4,-3.6,-6.7,-3.4); wall(-5.3,-3.6,-1,-3.4); wall(7,-3.6,9,-3.4); wall(11,-3.6,12,-3.4);
+wall(-8.1,-8,-7.9,-3.6);
+OBST.push([-1,-3.75,7,-3.25,'counter']);      // デシャップ台
+OBST.push([-6.7,-3.75,-5.3,-3.25,'counter']); // 下げ台の窓
+const GRILLS=[-2.5,-0.5,1.5,3.5,5.5,7.5].map((x,i)=>({i,x,z:-7.6}));
+GRILLS.forEach(g=>OBST.push([g.x-0.7,-8,g.x+0.7,-7.2,'grill']));
+OBST.push([-6.8,-8,-5.2,-7.2,'sink']);
+OBST.push([-3,-3.4,-2,-3.0,'water']);
+OBST.push([9.6,1.6,10.4,3.4,'register']);
+OBST.push([-11.8,-8,-10.2,-7.3,'desk']);
+OBST.push([-9.8,-5.6,-8.4,-4.9,'sofa']);
+const TABLES=[];
+[-8,-3,2,6.6].forEach(x=>[0,3.4,6.8].forEach(z=>{
+  TABLES.push({id:TABLES.length+1, x, z});
+  OBST.push([x-0.5,z-0.7,x+0.5,z+0.7,'table']);
+  OBST.push([x-1.2,z-0.75,x-0.7,z+0.75,'chair']); OBST.push([x+0.7,z-0.75,x+1.2,z+0.75,'chair']);
+}));
+const SEATS=[[-0.95,-0.35],[0.95,-0.35],[-0.95,0.35],[0.95,0.35]];
+const P = {
+  door:{x:12.8,z:6}, wait:{x:11,z:6.3}, entrance:{x:10.0,z:6.2},
+  water:{x:-2.5,z:-2.6}, passK:{x:3,z:-4.35}, passH:{x:3,z:-2.65},
+  ret:{x:-6,z:-2.65}, sink:{x:-6,z:-6.6}, reg:{x:9.0,z:2.5}, regC:{x:11.1,z:2.5},
+  pc:{x:-11,z:-6.7}, rest:{x:-9.1,z:-4.3}, staffDoor:{x:-10,z:-3},
+  home:{kitchen:{x:3,z:-5.6}, hall:{x:4.3,z:-1.6}, wash:{x:-6.8,z:-5.5}},
+};
+const tableStand = t=>({x:t.x, z:t.z-1.0});
+
+const BLOCK=new Uint8Array(GW*GH);
+function cellOf(x,z){ return [Math.floor((x-X0)/CELL), Math.floor((z-Z0)/CELL)]; }
+function cellCenter(cx,cz){ return {x:X0+(cx+.5)*CELL, z:Z0+(cz+.5)*CELL}; }
+for(let cz=0;cz<GH;cz++) for(let cx=0;cx<GW;cx++){
+  const c=cellCenter(cx,cz), r=0.22;
+  BLOCK[cz*GW+cx] = OBST.some(o=>c.x+r>o[0]&&c.x-r<o[2]&&c.z+r>o[1]&&c.z-r<o[3]) ? 1 : 0;
+}
+function walkable(x,z){
+  if(x>11.9 && z>5.2 && z<6.8 && x<13.5) return true; // 入口の外
+  const [cx,cz]=cellOf(x,z); if(cx<0||cz<0||cx>=GW||cz>=GH) return false; return !BLOCK[cz*GW+cx];
+}
+function nearestFree(cx,cz){
+  if(cx>=0&&cz>=0&&cx<GW&&cz<GH&&!BLOCK[cz*GW+cx]) return [cx,cz];
+  for(let r=1;r<6;r++) for(let dz=-r;dz<=r;dz++) for(let dx=-r;dx<=r;dx++){ const x=cx+dx,z=cz+dz; if(x>=0&&z>=0&&x<GW&&z<GH&&!BLOCK[z*GW+x]) return [x,z]; }
+  return [cx,cz];
+}
+function clear(a,b){ const d=Math.hypot(b.x-a.x,b.z-a.z), n=Math.ceil(d/0.2); for(let i=1;i<n;i++){ if(!walkable(a.x+(b.x-a.x)*i/n, a.z+(b.z-a.z)*i/n)) return false; } return true; }
+const pathCache=new Map();
+function findPath(ax,az,bx,bz){
+  let [sx,sz]=cellOf(Math.min(ax,11.9),az), [tx,tz]=cellOf(Math.min(bx,11.9),bz);
+  [sx,sz]=nearestFree(sx,sz); [tx,tz]=nearestFree(tx,tz);
+  const key=sx+','+sz+'>'+tx+','+tz;
+  if(!pathCache.has(key)){
+    const N=GW*GH, g=new Float32Array(N).fill(1e9), from=new Int32Array(N).fill(-1), closed=new Uint8Array(N);
+    const open=[sz*GW+sx]; g[sz*GW+sx]=0;
+    const h=i=>Math.hypot(i%GW-tx,((i/GW)|0)-tz);
+    let found=false, guard=0;
+    while(open.length && guard++<5000){
+      let bi=0, bf=1e9; for(let k=0;k<open.length;k++){ const f=g[open[k]]+h(open[k]); if(f<bf){bf=f;bi=k;} }
+      const cur=open.splice(bi,1)[0]; if(closed[cur]) continue; closed[cur]=1;
+      const cx=cur%GW, cz=(cur/GW)|0;
+      if(cx===tx&&cz===tz){ found=true; break; }
+      for(let dz=-1;dz<=1;dz++) for(let dx=-1;dx<=1;dx++){
+        if(!dx&&!dz) continue; const nx=cx+dx, nz=cz+dz;
+        if(nx<0||nz<0||nx>=GW||nz>=GH) continue; const ni=nz*GW+nx;
+        if(BLOCK[ni]||closed[ni]) continue;
+        if(dx&&dz&&(BLOCK[cz*GW+nx]||BLOCK[nz*GW+cx])) continue;
+        const ng=g[cur]+(dx&&dz?1.414:1);
+        if(ng<g[ni]){ g[ni]=ng; from[ni]=cur; open.push(ni); }
+      }
+    }
+    let pts=[];
+    if(found){ let i=tz*GW+tx; while(i>=0){ pts.push(cellCenter(i%GW,(i/GW)|0)); i=from[i]; } pts.reverse(); }
+    const out=[]; let k=0;
+    while(k<pts.length-1){ let j=pts.length-1; while(j>k+1 && !clear(pts[k],pts[j])) j--; out.push(pts[j]); k=j; }
+    pathCache.set(key,out);
+  }
+  return pathCache.get(key).map(p=>({...p}));
+}
+
+/* ================= 店の中のシミュレーション（保存しない） ================= */
+// 時間の単位は「ゲームの秒」。1倍で、現実の1秒＝ゲームの15秒。
+const RATE=15;
+const MENU=[{n:'ハンバーグ',c:300},{n:'パスタ',c:220},{n:'からあげ定食',c:280},{n:'ドリア',c:260},{n:'オムライス',c:240},{n:'ステーキ',c:330}];
+const MORNING=[{n:'モーニング',c:160},{n:'トースト',c:120}];
+const DUR={seat:24,waterTake:14,waterGive:14,order:46,cookStart:18,cookTake:14,plate:22,serveTake:10,serve:14,pay:36,bus:28,drop:10,wash:54,apologize:50,office:60,rest:60};
+const BURN=170;
+const EAT=[1000,1500];
+let W=null, uid=1;
+function newWorld(){
+  return { tgs:S.t*60, agents:[], groups:[], tickets:[], grills:GRILLS.map(g=>({i:g.i,tk:null,start:0,done:0})),
+    pass:[], clean:30, dirty:0, tables:TABLES.map(t=>({id:t.id,state:'free',group:null,callout:null,dishes:0})),
+    res:{}, mgr:null, acc:0 };
+}
+function spawnMgr(){
+  const m={id:'mgr',kind:'mgr',x:-10.6,z:-6.3,path:[],speed:0.3,carry:null,act:null,skill:1.25,face:Math.PI};
+  W.agents.push(m); W.mgr=m;
+}
+function spawnStaff(entry){
+  const s=SID[entry.sid];
+  const a={id:'s_'+entry.sid+'_'+uid++,kind:'staff',sid:entry.sid,entry,area:entry.area,x:P.door.x,z:P.door.z,path:[],speed:0.27*(0.85+0.15*Math.max(...Object.values(s.sk))),carry:null,act:null,task:null,face:0};
+  W.agents.push(a); return a;
+}
+const staffSkill = a=>SID[a.sid].sk[a.area]||0.55;
+function goto(a, p){ a.path=findPath(a.x,a.z,p.x,p.z); a.path.push({x:p.x,z:p.z}); }
+function moveAlong(a, dt){
+  if(!a.path.length) return true;
+  let step=a.speed*dt;
+  while(step>0 && a.path.length){
+    const p=a.path[0], dx=p.x-a.x, dz=p.z-a.z, d=Math.hypot(dx,dz);
+    if(d<=step){ a.x=p.x; a.z=p.z; a.path.shift(); step-=d; }
+    else { a.x+=dx/d*step; a.z+=dz/d*step; a.face=Math.atan2(dx,dz); step=0; }
+  }
+  return !a.path.length;
+}
+const near=(a,p,r=1.25)=>Math.hypot(a.x-p.x,a.z-p.z)<r;
+const T = id=>W.tables[id-1];
+const grp = id=>W.groups.find(g=>g.id===id);
+const tk = id=>W.tickets.find(k=>k.id===id);
+const freeTable = ()=>W.tables.find(t=>t.state==='free')||null;
+const waitingGroups = ()=>W.groups.filter(g=>g.state==='waiting');
+const regGroups = ()=>W.groups.filter(g=>g.state==='atReg');
+
+// できる仕事の一覧
+function jobsAt(a){
+  const J=[], c=a.carry;
+  const wg=waitingGroups()[0];
+  if(!c && wg && freeTable()) J.push({kind:'seat', ref:wg.id, at:P.entrance, label:`ご案内（${wg.size}名）`});
+  if(!c && W.tables.some(t=>{const g=grp(t.group); return g&&g.state==='seated'&&!g.water;})) J.push({kind:'waterTake', at:P.water, label:'お冷を用意する'});
+  W.tables.forEach(t=>{
+    const at=tableStand(TABLES[t.id-1]), g=grp(t.group);
+    if(t.callout && a.kind==='mgr') J.push({kind:'apologize', ref:t.id, at, label:`${t.id}番卓のお客様に謝る`});
+    if(c&&c.type==='water' && g && g.state==='seated' && !g.water) J.push({kind:'waterGive', ref:t.id, at, label:`${t.id}番卓にお冷を出す`});
+    if(!c && g && g.state==='seated' && !g.ordered && W.tgs>=g.readyAt) J.push({kind:'order', ref:t.id, at, label:`${t.id}番卓の注文を取る`});
+    if(c&&c.type==='dish' && c.table===t.id) J.push({kind:'serve', ref:t.id, at, label:`${t.id}番卓に${c.name}を出す`});
+    if(!c && t.state==='dirty') J.push({kind:'bus', ref:t.id, at, label:`${t.id}番卓を片付ける`});
+  });
+  const q=W.tickets.filter(k=>k.state==='queued');
+  W.grills.forEach(g=>{
+    const at={x:GRILLS[g.i].x,z:-6.6};
+    if(!g.tk && q.length && !c) J.push({kind:'cookStart', ref:g.i, at, label:`${q[0].name}を焼き始める`});
+    if(g.tk && !c && W.tgs>=g.done) J.push({kind:'cookTake', ref:g.i, at, label: W.tgs>=g.done+BURN?'焦げた料理を捨てる':`焼き上がった${tk(g.tk).name}を取る`});
+  });
+  if(c&&c.type==='food') J.push({kind:'plate', at:P.passK, label: W.clean>0?`${c.name}を盛り付ける`:'きれいな皿がない！'});
+  if(!c && W.pass.length) J.push({kind:'serveTake', at:P.passH, label:`料理を受け取る（${tk(W.pass[0]).table}番卓）`});
+  if(c&&c.type==='dishes'){ J.push({kind:'drop', ref:'ret', at:P.ret, label:'下げ台に置く'}); J.push({kind:'drop', ref:'sink', at:P.sink, label:'洗い場に置く'}); }
+  if(!c && W.dirty>0) J.push({kind:'wash', at:P.sink, label:`皿を洗う（${W.dirty}枚）`});
+  if(!c && regGroups().length) J.push({kind:'pay', ref:regGroups()[0].id, at:P.reg, label:'お会計'});
+  if(a.kind==='mgr'){
+    J.push({kind:'office', at:P.pc, label: S.office>0?`事務作業（あと${Math.ceil(S.office)}分）`:'事務作業は済んだ'});
+    J.push({kind:'rest', at:P.rest, label:'休憩する'});
+  }
+  return J;
+}
+function jobValid(a, j){
+  const c=a.carry;
+  switch(j.kind){
+    case 'seat': { const g=grp(j.ref); return !c && g && g.state==='waiting' && !!freeTable(); }
+    case 'waterTake': return !c;
+    case 'waterGive': { const g=grp(T(j.ref).group); return c&&c.type==='water'&&g&&g.state==='seated'&&!g.water; }
+    case 'order': { const g=grp(T(j.ref).group); return !c&&g&&g.state==='seated'&&!g.ordered&&W.tgs>=g.readyAt; }
+    case 'serve': return c&&c.type==='dish'&&c.table===j.ref;
+    case 'bus': return !c&&T(j.ref).state==='dirty';
+    case 'cookStart': return !c&&!W.grills[j.ref].tk&&W.tickets.some(k=>k.state==='queued');
+    case 'cookTake': { const g=W.grills[j.ref]; return !c&&!!g.tk&&W.tgs>=g.done; }
+    case 'plate': return c&&c.type==='food'&&W.clean>0;
+    case 'serveTake': return !c&&W.pass.length>0;
+    case 'drop': return c&&c.type==='dishes';
+    case 'wash': return !c&&W.dirty>0;
+    case 'pay': { const g=grp(j.ref); return !c&&g&&g.state==='atReg'; }
+    case 'apologize': return !!T(j.ref).callout;
+    case 'office': return S.office>0;
+    case 'rest': return true;
+  }
+  return false;
+}
+function jobDone(a, j){
+  switch(j.kind){
+    case 'seat': { const g=grp(j.ref), t=freeTable(); t.state='taken'; t.group=g.id; g.table=t.id; g.state='toTable';
+      const tb=TABLES[t.id-1];
+      g.members.forEach((m,i)=>{ const s=SEATS[i]; m.seat={x:tb.x+s[0], z:tb.z+s[1]}; goto(m, {x:tb.x+(i%2?0.35:-0.35), z:tb.z-1.0}); });
+      // 待っている列を詰める
+      waitingGroups().forEach((w,k)=>w.members.forEach((m,i)=>goto(m,{x:P.wait.x-1.1*k-0.35*i, z:P.wait.z+0.6+0.35*(i%2)})));
+      break; }
+    case 'waterTake': a.carry={type:'water', name:'お冷'}; break;
+    case 'waterGive': grp(T(j.ref).group).water=true; a.carry=null; break;
+    case 'order': { const g=grp(T(j.ref).group); g.ordered=true; g.orderAt=W.tgs;
+      const menu = S.t<11*60?MORNING:MENU;
+      for(let i=0;i<g.size;i++){ const m=pick(menu); W.tickets.push({id:uid++, table:g.table, group:g.id, name:m.n, cook:m.c, state:'queued', at:W.tgs}); }
+      g.items=g.size; g.served=0; break; }
+    case 'serve': { const k=tk(a.carry.tk); const g=grp(k.group); k.state='served'; a.carry=null;
+      if(g){ g.served++; if(g.served>=g.items){ g.state='eating'; g.eatEnd=W.tgs+rnd(EAT[0],EAT[1]); } }
+      break; }
+    case 'bus': { const t=T(j.ref); const n=t.dishes||2; a.carry={type:'dishes', n, name:`下げた皿 ${n}枚`}; t.state='free'; t.dishes=0; break; }
+    case 'cookStart': { const k=W.tickets.find(x=>x.state==='queued'); const g=W.grills[j.ref]; k.state='cooking'; g.tk=k.id; g.start=W.tgs; g.done=W.tgs+k.cook; break; }
+    case 'cookTake': { const g=W.grills[j.ref], k=tk(g.tk);
+      if(W.tgs>=g.done+BURN){ k.state='queued'; S.burnt++; if(W.mgr) log(`${k.name}を焦がした。作り直し`); }
+      else { k.state='cooked'; a.carry={type:'food', tk:k.id, name:k.name}; }
+      g.tk=null; break; }
+    case 'plate': { const k=tk(a.carry.tk); k.state='plated'; W.clean--; W.pass.push(k.id); a.carry=null; break; }
+    case 'serveTake': { const id=W.pass.shift(), k=tk(id); a.carry={type:'dish', tk:id, table:k.table, name:k.name}; break; }
+    case 'drop': W.dirty+=a.carry.n; a.carry=null; break;
+    case 'wash': { const n=Math.min(6,W.dirty); W.dirty-=n; W.clean+=n; break; }
+    case 'pay': { const g=grp(j.ref); S.sales+=g.bill; S.cust+=g.size; g.state='leaving'; g.members.forEach(m=>goto(m,P.door));
+      if(g.angry) S.complaints++;
+      regGroups().forEach((r,k)=>r.members.forEach((m,i)=>goto(m,{x:P.regC.x+0.3*(i%2), z:P.regC.z-0.9*k-0.25*i})));
+      break; }
+    case 'apologize': { const t=T(j.ref); t.callout=null; const g=grp(t.group); if(g) g.grace=W.tgs+420; applyEff({mental:-1}); log(`${t.id}番卓のお客様に頭を下げた`); break; }
+    case 'office': S.office=Math.max(0,S.office-1); if(S.office===0) log('事務作業（日報・発注・本部への報告）が終わった'); break;
+    case 'rest': S.restMin+=1; break;
+  }
+}
+
+/* ---------- スタッフの考え ---------- */
+const WANT = {
+  hall:['pay','seat','serve','serveTake','waterGive','order','waterTake','drop','bus'],
+  kitchen:['plate','cookTake','cookStart'],
+  wash:['drop','wash','bus'],
+};
+const resKey = j=>j.kind+':'+(j.ref??'');
+function othersDoing(a, kind){ return W.agents.filter(o=>o!==a && ((o.task&&o.task.kind===kind)||(o.act&&o.act.job.kind===kind))).length; }
+function staffThink(a){
+  const J=jobsAt(a);
+  const free=j=>{ const k=resKey(j); return !W.res[k] || W.res[k]===a.id; };
+  for(const k of WANT[a.area]){
+    let cand=J.filter(j=>j.kind===k && free(j));
+    if(k==='drop') cand=cand.filter(j=> a.area==='wash'? j.ref==='sink' : j.ref==='ret');
+    if(k==='cookTake') cand.sort((x,y)=>W.grills[x.ref].done-W.grills[y.ref].done);
+    if(k==='waterTake'){
+      const needs=W.tables.filter(t=>{const g=grp(t.group);return g&&g.state==='seated'&&!g.water;}).length;
+      const going=othersDoing(a,'waterTake')+W.agents.filter(o=>o!==a&&o.carry&&o.carry.type==='water').length;
+      if(going>=needs) continue;
+    }
+    if(k==='serveTake' && othersDoing(a,'serveTake')>=W.pass.length) continue;
+    if(k==='cookStart' && othersDoing(a,'cookStart')>=W.tickets.filter(t=>t.state==='queued').length) continue;
+    if(k==='cookStart'){ const cooks=W.agents.filter(o=>o.kind==='staff'&&o.area==='kitchen'&&!o.leaving).length; if(W.grills.filter(g=>g.tk).length>=3*cooks) continue; }  // 1人で見られる鉄板は3枚まで
+    if(k==='wash' && othersDoing(a,'wash')>=Math.ceil(W.dirty/6)) continue;
+    if(k==='seat' && othersDoing(a,'seat')>=Math.min(waitingGroups().length, W.tables.filter(t=>t.state==='free').length)) continue;
+    if(cand.length){
+      if(k!=='cookTake') cand.sort((x,y)=>Math.hypot(a.x-x.at.x,a.z-x.at.z)-Math.hypot(a.x-y.at.x,a.z-y.at.z));
+      return cand[0];
+    }
+  }
+  // 洗い場に誰もいなくて皿が足りないときは、厨房の人が手の空いたときに洗う
+  if(a.area==='kitchen' && W.dirty>0 && W.clean<10 && !W.agents.some(o=>o.kind==='staff'&&o.area==='wash'&&!o.leaving) && othersDoing(a,'wash')===0)
+    return J.find(j=>j.kind==='wash')||null;
+  return null;
+}
+function release(a){ for(const k in W.res) if(W.res[k]===a.id) delete W.res[k]; }
+function staffUpdate(a, dt){
+  if(a.leaving){ if(moveAlong(a,dt)) a.gone=true; return; }
+  if(S.t>=a.entry.e && !a.carry && !a.act){ release(a); a.task=null; a.leaving=true; goto(a,P.staffDoor); return; }
+  if(a.act) return doAct(a,dt);
+  a.think=(a.think||0)-dt;
+  if(!a.task || !jobValid(a,a.task)){
+    if(a.task){ release(a); a.task=null; }
+    if(a.think<=0){
+      a.think=4;
+      const j=staffThink(a);
+      if(j){ a.task=j; W.res[resKey(j)]=a.id; goto(a,j.at); }
+      else if(!near(a,P.home[a.area],0.4) && !a.path.length) goto(a,P.home[a.area]);
+    }
+  }
+  if(moveAlong(a,dt) && a.task && near(a,a.task.at,0.6)){
+    if(jobValid(a,a.task)) startAct(a,a.task); else { release(a); a.task=null; }
+  }
+}
+function startAct(a, j){
+  const sk = a.kind==='mgr' ? a.skill*(S.hp<20?0.6:S.hp<40?0.85:1) : staffSkill(a);
+  a.act={job:j, t:0, dur:DUR[j.kind]/sk};
+}
+function doAct(a, dt){
+  a.act.t+=dt;
+  if(!jobValid(a,a.act.job)){ a.act=null; if(a.kind==='staff'){ release(a); a.task=null; } return; }
+  if(a.act.t>=a.act.dur){
+    const j=a.act.job; a.act=null;
+    jobDone(a,j);
+    if(a.kind==='mgr'){ if((j.kind==='office'||j.kind==='rest') && jobValid(a,j)) startAct(a,j); }
+    else { release(a); a.task=null; a.think=0; }
+  }
+}
+
+/* ---------- お客 ---------- */
+function arrivalRate(t){ // 1分あたりの人数
+  const h=t/60, D=DAYS[S.day];
+  let r = h<7?0.12: h<10?0.25: h<11?0.32: h<12?0.62: h<13?0.8: h<14?0.55: h<17?0.25: h<18?0.38: h<20?0.68: h<21?0.5: h<22?0.32: 0.18;
   r*=D.mult||1; if(h>=17&&h<22&&D.dinner) r*=D.dinner/(D.mult||1);
   return r;
 }
-function present(m){ return S.entries.filter(x=>(x.status==='in') && x.s<=m && x.e>m); }
-function caps(m, mgr=true){
-  const c={hall:0,kitchen:0,wash:0};
-  present(m).forEach(x=>{ c[x.area]+= SID[x.sid].sk[x.area]||0.6; });
-  if(mgr && S.loc in c && S.t>=S.busyUntil && S.phase==='work'){ c[S.loc]+=MGR_SKILL*(S.hp<20?0.6:S.hp<40?0.85:1); }
-  if(S.q.wash>22) c.kitchen*=0.72; // 皿がない
-  return c;
+const CUST_COL=['#8a8f99','#6f7a8c','#9c8a7a','#7a8f80','#a07c86','#5c6b7f','#b08f5a','#4f6d7a'];
+function spawnGroup(){
+  const size = pick([1,1,2,2,2,2,3,4,4]);
+  const g={id:uid++, size, state:'entering', members:[], water:false, ordered:false, bill:0};
+  const qn=W.groups.filter(x=>x.state==='entering'||x.state==='waiting').length;
+  for(let i=0;i<size;i++){
+    const m={id:'c'+uid++,kind:'cust',g:g.id,x:P.door.x+0.3*i,z:P.door.z+0.3*(i%2),path:[],speed:0.16,col:pick(CUST_COL)};
+    W.agents.push(m); g.members.push(m); g.bill+=rnd(850,1350);
+    goto(m,{x:P.wait.x-1.1*qn-0.35*i, z:P.wait.z+0.6+0.35*(i%2)});
+  }
+  W.groups.push(g);
 }
-function waitOf(area,c){ return S.q[area]/Math.max(c[area],0.25); }
-function estWait(c){ return waitOf('hall',c)+waitOf('kitchen',c); }
+function groupUpdate(g, dt){
+  g.members.forEach(m=>{ if(!m.sit) moveAlong(m,dt); });
+  const arrived=()=>g.members.every(m=>!m.path.length);
+  switch(g.state){
+    case 'entering': if(arrived()){ g.state='waiting'; g.waitStart=W.tgs; } break;
+    case 'waiting':
+      if(W.tgs-g.waitStart>480){ g.state='leaving'; S.walk+=g.size; g.members.forEach(m=>goto(m,P.door)); if(W.mgr){ log(`入口で待たされた${g.size}名が帰った`); applyEff({mental:-0.5}); } }
+      break;
+    case 'toTable': if(arrived()){ g.state='seated'; g.members.forEach(m=>{ m.x=m.seat.x; m.z=m.seat.z; m.sit=true; }); g.readyAt=W.tgs+90; } break;
+    case 'toReg': if(arrived()){ g.state='atReg'; g.regAt=W.tgs; } break;
+    case 'atReg': if(W.tgs-g.regAt>300 && !g.angry){ g.angry=true; if(W.mgr){ log('レジで待たされて、お客様が怒っている'); applyEff({mental:-2}); } } break;
+    case 'leaving': if(arrived()){ g.gone=true; g.members.forEach(m=>m.gone=true); } break;
+  }
+  if(g.table && (g.state==='seated'||g.state==='eating')){
+    const t=T(g.table), grace=g.grace||0;
+    let late=false;
+    if(g.state==='seated' && !g.ordered && W.tgs>g.readyAt+540 && W.tgs>grace) late='注文を取りに来ない';
+    if(g.state==='seated' && g.ordered && W.tgs>g.orderAt+960 && W.tgs>grace) late='料理が来ない';
+    if(late && !t.callout && !g.called){ g.called=true; t.callout={dl:W.tgs+600, why:late}; if(W.mgr){ toast('ホール',`${t.id}番卓「${late}！店長を呼んで」（10分以内）`,{alert:true,ms:6000}); log(`${t.id}番卓のお客様が店長を呼んでいる（${late}）`); } }
+    if(t.callout && !W.mgr && W.tgs>t.callout.dl-480){ t.callout=null; g.grace=W.tgs+420; if(Math.random()<0.25){ S.complaints++; g.angry=true; } }  // 店長がいない間は、スタッフが謝って収める
+    if(t.callout && W.tgs>t.callout.dl){ t.callout=null; S.complaints++; g.angry=true; if(W.mgr){ applyEff({mental:-3, eval:-3}); log('店長が行かなかったので、お客様が本部の窓口に電話した'); } }
+    if(g.state==='eating' && W.tgs>=g.eatEnd){
+      g.state='toReg'; t.state='dirty'; t.group=null; t.dishes=g.size; t.callout=null;
+      const qn=W.groups.filter(x=>x.state==='toReg'||x.state==='atReg').length-1;
+      g.members.forEach((m,i)=>{ m.sit=false; m.x=TABLES[t.id-1].x+(i%2?0.35:-0.35); m.z=TABLES[t.id-1].z-1.0; goto(m,{x:P.regC.x+0.3*(i%2), z:P.regC.z-0.9*qn-0.25*i}); });
+      g.table=null;
+    }
+  }
+}
 
-function step(fast){
-  const m=S.t;
-  // 出勤の打刻
+/* ---------- 1ステップ ---------- */
+function simStep(dt, fast){
+  W.tgs+=dt; S.t=W.tgs/60;
   S.entries.forEach((x,i)=>{
-    if(x.status==='sched' && x.s<=m){
-      if(x.noshow){ x.status='noshow'; openGap(i,'noshow'); }
-      else x.status='in';
+    if(x.status==='sched' && x.s<=S.t){
+      if(x.e<=S.t){ x.status='done'; return; }
+      if(x.noshow){ x.status='noshow'; openGap(i,'noshow', fast); }
+      else { x.status='in'; spawnStaff(x); if(!fast && x.s>=WORK_START) log(`${SID[x.sid].name}さんが出勤`); }
     }
-    if(x.status==='in' && x.e<=m) x.status='done';
   });
-  // 客
-  const c=caps(m, !fast);
-  S.acc += arrivalRate(m)*rnd(0.6,1.4);
-  while(S.acc>=1){
-    S.acc--;
-    const w=estWait(c);
-    if(w>20 && Math.random()<(w-20)/25){ S.walk++; continue; }
-    S.cust++; S.sales+=rnd(800,1250); S.occ++;
-    S.q.hall+=WORK.hall; S.q.kitchen+=WORK.kitchen; S.q.wash+=WORK.wash;
-    if(!fast && w>14 && !S.callout && S.t>=(S.calloutCd||0) && Math.random()<0.01*(w-14)) callout();
-    if(fast && w>14 && Math.random()<0.004*(w-14)) S.complaints++;
+  W.acc += arrivalRate(S.t)/60*dt/2.4;
+  while(W.acc>=1){ W.acc--; spawnGroup(); }
+  const m=W.mgr;
+  if(m){
+    if(m.act) doAct(m,dt);
+    const drain = m.act ? ({cookStart:.14,cookTake:.14,plate:.13,wash:.12,office:.045,rest:-.32}[m.act.job.kind] ?? .11) : (m.moving? .08 : .03);
+    S.hp=clamp(S.hp-drain*dt/60);
+    S.mental=clamp(S.mental-0.006*dt/60);
+    if(m.act && m.act.job.kind==='rest') S.mental=clamp(S.mental+0.03*dt/60);
   }
-  for(const a of ['hall','kitchen','wash']) S.q[a]=Math.max(0,S.q[a]-c[a]);
-  S.occ-=S.occ/45;
-  if(!fast){
-    // 店長
-    if(S.t>=S.busyUntil){
-      const A=AREAS[S.loc]; let d=A.drain;
-      if(S.loc in WORK && S.q[S.loc]<0.5) d*=0.6;
-      S.mental=clamp(S.mental-0.008); // 店にいるだけで気が張る
-      S.hp=clamp(S.hp-d);
-      if(S.loc==='rest'){ S.restMin++; S.mental=clamp(S.mental+0.03); }
-      if(S.loc==='office' && S.office>0){ S.office=Math.max(0,S.office-(S.hp<25?0.7:1)); if(S.office===0) log('事務作業（日報・発注・本部への報告）が終わった'); }
-    } else S.hp=clamp(S.hp-0.03);
-    const worst=Math.max(waitOf('hall',c),waitOf('kitchen',c));
-    if(worst>15) S.mental=clamp(S.mental-0.012);
-    // 店長を呼べ
-    if(S.callout){
-      if(S.loc==='hall' && S.t>=S.busyUntil){ S.callout=null; S.calloutCd=S.t+25; S.busyUntil=S.t+5; applyEff({mental:-2}); log('お客様に謝った。なんとか収まった（5分）'); }
-      else if(S.t>S.callout.dl){ S.callout=null; S.calloutCd=S.t+25; S.complaints++; applyEff({mental:-5, eval:-4}); log('店長が来なかったので、お客様が本部の窓口に電話した'); toast('ホール','お客様が怒って帰った。本部にクレームが入る',{alert:true}); }
-    }
-  }
-  // 予約された出来事
-  const due=S.pending.filter(p=>p.at<=S.t); S.pending=S.pending.filter(p=>p.at>S.t);
-  due.forEach(p=>{ if(!fast || p.act==='readMark' || p.act==='groupNone') ACT[p.act]?.(p.arg); });
+  W.agents.forEach(a=>{ if(a.kind==='staff') staffUpdate(a,dt); });
+  W.groups.forEach(g=>groupUpdate(g,dt));
+  if(W.agents.some(a=>a.gone)) W.agents=W.agents.filter(a=>!a.gone);
+  if(W.groups.some(g=>g.gone)) W.groups=W.groups.filter(g=>!g.gone);
+  if(W.tickets.length>80) W.tickets=W.tickets.filter(k=>k.state!=='served');
+  const due=S.pending.filter(p=>p.at<=S.t);
+  if(due.length){ S.pending=S.pending.filter(p=>p.at>S.t); due.forEach(p=>{ if(!fast || p.act==='readMark' || p.act==='groupNone') ACT[p.act]?.(p.arg); }); }
   if(!fast) runScript();
-  S.t++;
 }
-function callout(){
-  S.callout={dl:S.t+10};
-  toast('ホール','「料理まだ？店長呼んで！」10分以内にホールへ',{alert:true,ms:6000});
-  log('お客様が店長を呼んでいる（10分以内にホールへ）');
-}
-function openGap(i, kind){
+function openGap(i, kind, quiet){
   const x=S.entries[i];
   const gi=S.gaps.push({sid:x.sid, area:x.area, s:x.s, e:x.e, kind, covered:false})-1;
-  x.gap=gi;
   if(kind==='noshow'){
-    toast('出勤','⚠ '+hhmm(x.s)+' '+SID[x.sid].name+'さんが来ていません',{alert:true,ms:6000});
-    log(`${SID[x.sid].name}さん（${TYPE_JP[SID[x.sid].type]}）が、時間になっても来ない`);
-    applyEff({mental:-2});
+    if(!quiet){ toast('出勤','⚠ '+hhmm(x.s)+' '+SID[x.sid].name+'さんが来ていません',{alert:true,ms:6000}); log(`${SID[x.sid].name}さん（${TYPE_JP[SID[x.sid].type]}）が、時間になっても来ない`); applyEff({mental:-2}); }
     if(x.noshow==='late') later(rnd(70,90),'noshowLate',{gap:gi, sid:x.sid});
   }
-  renderMap();
   return gi;
 }
+function busyLevel(){ return waitingGroups().length*2 + W.tables.filter(t=>t.callout).length*3 + W.tickets.filter(k=>k.state==='queued'&&W.tgs-k.at>600).length; }
 
 /* ================= 台本（1週間ぶん） ================= */
 const SCRIPT = {
   1:[
-    {t:9*60+2, f(){ say('boss','初日だな。今日から店長。数字は毎日見てるから。人件費率25%以内、よろしく'); }},
-    {t:9*60+20, f(){ say('group','店長、今日からよろしくお願いします！',{who:'tanaka'}); }},
-    {t:11*60+40, f(){ toast('ヒント','混んできた場所をタップすると、店長がそこに入って手伝います。入るほど体力が減ります',{ms:7000}); }},
-    {t:15*60, f(){ toast('ヒント','15時〜17時は人が薄い時間です。洗い場が溜まると、厨房も止まります',{ms:7000}); }},
+    {t:9*60+1, f(){ say('boss','初日だな。今日から店長。数字は毎日見てるから。人件費率28%以内、よろしく'); }},
+    {t:9*60+2, f(){ toast('操作','スティックで歩く。近づくと右下に仕事が出る',{ms:7000}); }},
+    {t:9*60+15, f(){ say('group','店長、今日からよろしくお願いします！',{who:'tanaka'}); }},
+    {t:10*60, f(){ toast('ヒント','スタッフの持ち場は、下の一覧のボタンで変えられる',{ms:7000}); }},
+    {t:11*60+30, f(){ toast('ヒント','焼き上がりを放っておくと焦げる。洗い物がたまると皿がなくなる',{ms:7000}); }},
   ],
-  2:[
-    {t:9*60+5, f(){ say('boss','昨日の数字見た。初日だから何も言わない。今日からが本番な'); }},
-  ],
+  2:[ {t:9*60+5, f(){ say('boss','昨日の数字見た。初日だから何も言わない。今日からが本番な'); }} ],
   3:[
     {t:9*60, f(){ absenceLine('watanabe', 7*60+52, 'すみません今日むりです🙏'); }},
     {t:12*60+25, f(){ bossCallLabor(); }},
@@ -577,69 +826,59 @@ const SCRIPT = {
     {t:9*60+3, f(){ say('boss','今日14時に寄るから'); }},
     {t:14*60, f(){ bossVisit(); }},
   ],
-  6:[
-    {t:9*60+10, f(){ say('boss','土日は売上の勝負。客を逃がすなよ'); }},
-  ],
-  7:[
-    {t:9*60, f(){ if(Math.random()<.6) absenceLine('inoue', 8*60+31, '店長すみません、熱が38度あって…今日休ませてください。本当にすみません'); }},
-  ],
+  6:[ {t:9*60+10, f(){ say('boss','土日は売上の勝負。客を逃がすなよ'); }} ],
+  7:[ {t:9*60, f(){ if(Math.random()<.6) absenceLine('inoue', 8*60+31, '店長すみません、熱が38度あって…今日休ませてください。本当にすみません'); }} ],
 };
-function runScript(){
-  const L=SCRIPT[S.day]||[];
-  L.forEach((ev,i)=>{ const k='sc'+S.day+'_'+i; if(!S.flags[k] && S.t>=ev.t){ S.flags[k]=1; ev.f(); } });
-}
+function runScript(){ (SCRIPT[S.day]||[]).forEach((ev,i)=>{ const k='sc'+S.day+'_'+i; if(!S.flags[k] && S.t>=ev.t){ S.flags[k]=1; ev.f(); } }); }
 function absenceLine(sid, t, text){
   const i=S.entries.findIndex(x=>x.sid===sid && x.status==='sched'); if(i<0) return;
   S.entries[i].status='absent';
-  const gi=openGap(i,'absent');
-  const g=S.gaps[gi];
+  const gi=openGap(i,'absent'), g=S.gaps[gi];
   say(sid, text, {t, choices:[
     {label:'「了解、お大事に」と返す', act:'reply', arg:{cid:sid, gap:gi, text:'了解です。お大事にしてください', eff:{trust:{[sid]:3}}}},
     {label:'「代わりを探してから休んで」と返す', act:'reply', arg:{cid:sid, gap:gi, text:'急に言われても困る。自分で代わりを探してから休んでください', eff:{trust:{[sid]:-8}, mental:-1},
       then:[{delay:rnd(15,30), arg:{cid:sid, text: sid==='watanabe'?'探したけど誰もいなかったです。すみません':'ごめんなさい、誰も見つかりませんでした…'}}]}},
     {label:'理由を聞く', act:'reply', arg:{cid:sid, gap:gi, text:'どうしたの？', eff:{},
-      then:[{delay:rnd(20,40), arg:{cid:sid, text: sid==='watanabe'?'ちょっと体調が…（既読がつくまで40分かかった）':'朝から熱が下がらなくて…すみません', choices:[
+      then:[{delay:rnd(20,40), arg:{cid:sid, text: sid==='watanabe'?'ちょっと体調が…':'朝から熱が下がらなくて…すみません', choices:[
         {label:'お大事に', act:'reply', arg:{cid:sid, text:'わかった。お大事に', eff:{trust:{[sid]:2}}}}]}}]}},
   ]});
-  log(`${SID[sid].name}さんから欠勤の連絡（${hhmm(g.s)}〜${hhmm(g.e)} ${AREAS[g.area].name}）`);
+  log(`${SID[sid].name}さんから欠勤の連絡（${hhmm(g.s)}〜${hhmm(g.e)} ${AREA_JP[g.area]}）`);
 }
 
-/* ---------- 上司の電話・臨店 ---------- */
+/* ---------- 上司 ---------- */
 function bossCallLabor(){
-  const last=S.week.days[S.week.days.length-1];
-  const r=last?last.rate:26;
+  const last=S.week.days.filter(d=>!d.off).at(-1); const r=last?last.rate:30;
   startCall('boss', {
     ring:'黒田（エリアマネージャー）から着信。ランチのピーク中…',
     missed(){ say('boss','なんで出ないの？折り返して'); applyEff({eval:-6, mental:-3}); later(30,'say',{cid:'boss', text:'まだ？'}); },
     node:{say:`黒田「お疲れ。昨日の人件費率、${r.toFixed(1)}%。なんでこうなるの？」`, choices:[
       {label:'すみません、明日から絞ります', eff:{eval:2, mental:-5}, dur:8, next:{say:'黒田「頼むよ。それと、ピークに店長がレジに張り付いてるようじゃダメだから。全体を見て」', choices:[{label:'はい…', dur:3}]}},
       {label:'ピークは今の人数でもギリギリです', eff:{eval:-5, mental:-3}, dur:12, next:{say:'黒田「言い訳はいいから。足りないなら店長が入ればいいでしょ。そのための社員なんだから」', choices:[{label:'…わかりました', eff:{mental:-3}, dur:3}]}},
-      {label:'今ピーク中なので、あとで掛け直します', eff:{eval:-7, mental:-2}, dur:2, next:{say:'黒田「…あっそ。必ず今日中に」（ブツッ）', choices:[{label:'（店に戻る）'}]}},
+      {label:'今ピーク中なので、あとで掛け直します', eff:{eval:-7, mental:-2}, dur:2, next:{say:'黒田「…あっそ。必ず今日中に」（ブツッ）', choices:[{label:'（仕事に戻る）'}]}},
     ]},
   });
 }
 function bossVisit(){
-  const c=caps(S.t,false); const bad=Math.max(waitOf('hall',c),waitOf('kitchen',c))>8;
+  const bad=busyLevel()>=4;
   startCall('bossVisit', {
     visit:true,
-    ring:'黒田が店に来た。事務所に呼ばれた（現場に入れない）',
-    node:{say: (bad?'黒田「入ってすぐ見たけど、ホールが回ってないじゃん。お客さん待たせすぎ」\n':'黒田「まあ、店はそこそこ回ってるね」\n')+(S.office>40?'黒田「日報、まだ昨日の分しか書いてないの？」':'')+'\n黒田「で、本題。人件費が高い。来週から…いや、明日から土日の夕方、バイトを1人削って」',
+    node:{say:(bad?'黒田「入ってすぐ見たけど、回ってないじゃん。お客さん待たせすぎ」\n':'黒田「まあ、店はそこそこ回ってるね」\n')+(S.office>40?'黒田「日報、まだ昨日の分しか書いてないの？」\n':'')+'黒田「で、本題。人件費が高い。土日の夕方、バイトを1人削って」',
       enter(){ if(bad) applyEff({eval:-6}); if(S.office>40) applyEff({eval:-3}); },
       choices:[
       {label:'わかりました（土日の夕方を1人減らす）', eff:{eval:6, mental:-5, flags:{cut:true}}, dur:20, next:{say:'黒田「足りない分は、店長が入れば回るから。じゃ、よろしく」', choices:[{label:'（頭を下げて見送る）'}]}},
-      {label:'土日の夕方は、今でもギリギリです', eff:{eval:-9, mental:-6}, dur:25, next:{say:'黒田「数字で話して。去年の店長は25%でやってたよ。…まあいいや、次の会議で詰めるから」', choices:[{label:'（黙って見送る）', eff:{mental:-2}}]}},
-      {label:'削るなら、自分がサービス残業で入ります', eff:{eval:3, mental:-8, flags:{cut:true, selfCover:true}}, dur:20, next:{say:'黒田「そういうこと。管理職なんだから、残業っていう考えはないからね」', choices:[{label:'（見送る）'}]}},
+      {label:'土日の夕方は、今でもギリギリです', eff:{eval:-9, mental:-6}, dur:25, next:{say:'黒田「数字で話して。去年の店長はできてたよ。…まあいいや、次の会議で詰めるから」', choices:[{label:'（黙って見送る）', eff:{mental:-2}}]}},
+      {label:'削るなら、自分がサービス残業で入ります', eff:{eval:3, mental:-8, flags:{cut:true}}, dur:20, next:{say:'黒田「そういうこと。管理職なんだから、残業っていう考えはないからね」', choices:[{label:'（見送る）'}]}},
     ]},
   });
 }
 
 /* ---------- 電話の画面 ---------- */
-let callState=null;
+let callState=null, paused=true;
+function pauseSim(p){ paused=p; }
 function startCall(who, def){
   callState={who, def, dur:0};
   pauseSim(true);
   const C=$('call'); C.classList.add('show');
-  const isBoss=who.startsWith('boss');
   const meta = who==='bossVisit'?{ini:'黒',col:'#3a3f4b',name:'黒田（臨店）'} : CHAT_DEF[who]? {ini:CHAT_DEF[who].ini,col:CHAT_DEF[who].col,name:CHAT_DEF[who].name} : {ini:SID[who].name[0],col:SID[who].col,name:SID[who].full};
   callState.meta=meta;
   if(def.visit){ showNode(def.node); return; }
@@ -669,9 +908,12 @@ function showNode(node){
 function endCall(skipEnd){
   $('call').classList.remove('show');
   const d=callState.dur, def=callState.def; callState=null;
-  if(S.phase==='work' && d>0){
-    S.busyUntil=S.t+d;
-    log(`${d}分間、現場に入れなかった`);
+  if(S.phase==='work' && d>0 && W && W.mgr){
+    // 電話や臨店の間も、店は動いている（店長は抜ける）
+    const m=W.mgr; m.act=null; W.mgr=null;
+    for(let k=0;k<d*60;k+=2) simStep(2,true);
+    W.mgr=m;
+    log(`${d}分間、現場を離れていた`);
   }
   if(def.onEnd && !skipEnd) def.onEnd();
   pauseSim(false);
@@ -679,89 +921,82 @@ function endCall(skipEnd){
 
 /* ================= 1日の流れ ================= */
 function startDay(){
-  S.phase='work'; S.t=WORK_START; S.loc='office'; S.busyUntil=0;
-  S.q={hall:0,kitchen:0,wash:0}; S.acc=0; S.occ=0; S.office=150+(S.flags.reportDue?40:0)+(S.day>=6?20:0); S.flags.reportDue=false;
-  S.sales=0; S.cust=0; S.walk=0; S.complaints=0; S.restMin=0; S.callout=null; S.calloutCd=0; S.leaveT=null;
-  S.entries=shiftsFor(S.day); S.gaps=[]; S.pending=S.pending.filter(p=>false);
-  if(S.flags.missOrder){ S.flags.missOrder=false; }
+  S.phase='work';
+  S.office=90+(S.flags.reportDue?30:0)+(S.day>=6?15:0); S.flags.reportDue=false;
+  S.sales=0; S.cust=0; S.walk=0; S.complaints=0; S.restMin=0; S.burnt=0; S.leaveT=null;
+  S.entries=shiftsFor(S.day); S.gaps=[]; S.pending=[];
+  S.t=WORK_START-30; W=newWorld();
+  for(let k=0;k<30*60;k+=2) simStep(2,true);   // 9時の時点で、店にはもうお客がいる
+  S.sales=0; S.cust=0; S.walk=0; S.complaints=0;
+  spawnMgr();
   hideCard(); renderAll();
-  log(`${DAYS[S.day].md}（${DAYS[S.day].dow}）出勤。まずは事務所で、日報と発注を片付けよう`);
+  log(`${DAYS[S.day].md}（${DAYS[S.day].dow}）出勤。事務所のパソコンで、日報と発注を片付けよう`);
   pauseSim(false);
 }
-function absT(){ return (S.day||0)*2000+S.t; }
-
-let timer=null, paused=true, phoneOpen=false, curChat=null, frac=0;
-function pauseSim(p){ paused=p; }
-function tick(){
-  if(paused || S.phase!=='work' || S.speed===0) return;
-  frac += S.speed*2*0.25; // 1倍 = 1秒で2分
-  let n=Math.floor(frac); frac-=n;
-  while(n-- > 0 && S.phase==='work' && !paused){
-    step(false);
-    if(S.hp<=0){ return gameOver('collapse'); }
-    if(S.mental<=0){ return gameOver('burnout'); }
-    if(S.t>=24*60){ leaveWork(true); return; }
+let lastTs=0, uiTick=0;
+function frame(ts){
+  const dtReal=Math.min(0.1,(ts-lastTs)/1000||0); lastTs=ts;
+  if(!paused && S.phase==='work' && W){
+    mgrInput(dtReal);
+    if(S.speed>0){
+      const dt=dtReal*RATE*S.speed, n=Math.ceil(dt/2);
+      for(let i=0;i<n && S.phase==='work' && !paused;i++){
+        simStep(dt/n,false);
+        if(S.hp<=0){ gameOver('collapse'); break; }
+        if(S.mental<=0){ gameOver('burnout'); break; }
+        if(S.t>=24*60){ leaveWork(true); break; }
+      }
+    }
+    uiTick+=dtReal; if(uiTick>0.25){ uiTick=0; renderAll(); }
   }
-  renderAll();
+  render3D();
+  requestAnimationFrame(frame);
 }
-
 function leaveWork(forced){
   if(S.phase!=='work') return;
-  if(!forced && S.office>0 && !confirm(`事務作業がまだ残っています（あと${Math.ceil(S.office)}分）。\n発注が終わっていないと、明日以降に欠品が起きやすくなります。それでも帰りますか？`)) return;
+  if(!forced && S.office>0 && !confirm(`事務作業がまだ残っています（あと${Math.ceil(S.office)}分）。\n発注が終わっていないと、あとで欠品が起きやすくなります。それでも帰りますか？`)) return;
   if(!forced){
-    const c=caps(S.t,false); const w=Math.max(waitOf('hall',c),waitOf('kitchen',c),waitOf('wash',c));
-    if(w>10 && !confirm('今、店が回っていません。帰るとスタッフからの信頼が下がります。帰りますか？')) return;
-    if(w>10) applyEff({trust:Object.fromEntries(STAFF.map(s=>[s.id,-2]))});
+    const b=busyLevel();
+    if(b>=4 && !confirm('今、店が回っていません。帰るとスタッフからの信頼が下がります。帰りますか？')) return;
+    if(b>=4) applyEff({trust:Object.fromEntries(STAFF.map(s=>[s.id,-2]))});
   }
   pauseSim(true);
   S.leaveT=S.t;
   if(S.office>0){ S.flags.missOrder=true; applyEff({eval:-5}); }
-  // 店長のいない残りの時間をまとめて進める
-  S.loc='gone';
-  while(S.t<24*60) step(true);
+  const m=W.mgr; W.agents=W.agents.filter(a=>a!==m); W.mgr=null;
+  while(S.t<24*60) simStep(3,true);   // 店長が帰ったあとも、店は動く
   S.t=S.leaveT;
   endOfDay();
 }
-
 function laborCost(){
-  let sum=50000; // 社員（店長）分と本部の負担分の定額
-  const all=shiftsFor(S.day).filter(x=>x.s>=22*60); // 深夜の人
-  const L=S.entries.filter(x=>!['absent','noshow'].includes(x.status) && x.s<22*60).concat(all);
-  L.forEach(x=>{
-    const w=SID[x.sid].type==='hs'?1000:1100;
-    for(let m=x.s;m<x.e;m+=15){ const night=(m>=22*60&&m<29*60); sum+=w*(night?1.25:1)*0.25; }
-  });
+  let sum=20000;
+  const night=shiftsFor(S.day).filter(x=>x.s>=22*60);
+  const L=S.entries.filter(x=>!['absent','noshow'].includes(x.status) && x.s<22*60).concat(night);
+  L.forEach(x=>{ const w=SID[x.sid].type==='hs'?1000:1100; for(let m=x.s;m<x.e;m+=15) sum+=w*((m>=22*60&&m<29*60)?1.25:1)*0.25; });
   return sum;
 }
 function endOfDay(){
-  const nightSales=rnd(45000,60000);
+  const nightSales=rnd(40000,55000);
   const sales=S.sales+nightSales, labor=laborCost(), rate=labor/sales*100;
-  const work=S.leaveT-WORK_START+15; // 開店前の15分は記録されない
-  const ot=Math.max(0, work-60-480);
-  const r={day:S.day, sales, labor, rate, cust:S.cust, walk:S.walk, complaints:S.complaints, work, ot, rest:S.restMin};
+  const work=S.leaveT-WORK_START+15, ot=Math.max(0, work-60-480);
+  const r={day:S.day, sales, labor, rate, cust:S.cust, walk:S.walk, complaints:S.complaints, work, ot, rest:Math.round(S.restMin), burnt:S.burnt};
   S.week.days.push(r); S.week.sales+=sales; S.week.labor+=labor; S.week.ot+=ot; S.week.complaints+=S.complaints; S.week.walk+=S.walk;
-  // 上司の評価
-  let de=0; de+= rate<=25? 3 : -Math.round((rate-25)*1.5); de-= S.complaints*3; if(S.walk>25) de-=3;
+  let de = rate<=28? 3 : -Math.round((rate-28)*1.5); de-=Math.round(S.complaints*1.5); if(S.walk>20) de-=3;
   applyEff({eval:de});
-  // 上司からの夜の連絡
   let msg;
-  if(rate>28) msg=`人件費率${rate.toFixed(1)}%。高すぎ。シフトの組み方、考え直して`;
-  else if(S.walk>25) msg=`今日、入口で帰った客${S.walk}人ってどういうこと？機会損失だよ`;
+  if(rate>31) msg=`人件費率${rate.toFixed(1)}%。高すぎ。シフトの組み方、考え直して`;
+  else if(S.walk>20) msg=`今日、入口で帰った客${S.walk}人ってどういうこと？機会損失だよ`;
   else if(S.complaints>0) msg=`本部のお客様窓口にクレーム入ってる。報告書、明日中に`;
-  else if(rate>25) msg=`人件費率${rate.toFixed(1)}%。あと少し。25%は切って`;
-  else msg=`今日の数字、まあまあ。この調子で`;
-  S.phase='night';
-  later(0,'noop'); S.pending=[];
+  else if(rate>28) msg=`人件費率${rate.toFixed(1)}%。あと少し。28%は切って`;
+  else msg='今日の数字、まあまあ。この調子で';
+  S.phase='night'; S.pending=[];
   say('boss', msg, {t:Math.min(S.leaveT+50, 24*60+20), quiet:true});
   if(S.complaints>0) S.flags.reportDue=true;
-  // 個人の連絡
   privateMessages();
-  if(S.day===6) say('itomom','伊藤蓮の母です。急なことで申し訳ありませんが、息子は本日でアルバイトを辞めさせていただきます。制服は後日返却します。', {t:S.leaveT+90, quiet:true});
-  if(S.day===6){ S.quit.push('ito'); }
+  if(S.day===6){ say('itomom','伊藤蓮の母です。急なことで申し訳ありませんが、息子は本日でアルバイトを辞めさせていただきます。制服は後日返却します。', {t:S.leaveT+90, quiet:true}); S.quit.push('ito'); }
+  W=null;
   nightCard(r);
 }
-ACT.noop=()=>{};
-
 function privateMessages(){
   const d=S.day, q={quiet:true, t:(S.leaveT||20*60)+20};
   if(d===1) say('mom','初出勤どうだった？無理しないでね',q);
@@ -772,7 +1007,7 @@ function privateMessages(){
   if(d===1) chat('mom').choices=[{label:'「なんとかやってる」と返す', act:'reply', arg:{cid:'mom', text:'なんとかやってる。大丈夫', eff:{mental:3}}}];
   if(d===6) chat('mom').choices=[{label:'「食べてるよ」と返す（本当は食べていない）', act:'reply', arg:{cid:'mom', text:'食べてるよ、心配しないで', eff:{mental:2}}}];
   if(d===2||d===3) chat('kenta').choices=[
-    {label:'「土曜は仕事。ごめん」と返す', act:'reply', arg:{cid:'kenta', text:'ごめん、土日は絶対仕事なんよ', eff:{mental:1, flags:{replyKenta:true}}, then:[{delay:5, arg:{cid:'kenta', text:'まじか…飲食大変やな。休みの日教えて'}}]}},
+    {label:'「土日は仕事。ごめん」と返す', act:'reply', arg:{cid:'kenta', text:'ごめん、土日は絶対仕事なんよ', eff:{mental:1, flags:{replyKenta:true}}, then:[{delay:5, arg:{cid:'kenta', text:'まじか…飲食大変やな。休みの日教えて'}}]}},
     {label:'（あとで返そう）', act:'reply', arg:{cid:'kenta'}},
   ];
 }
@@ -780,9 +1015,8 @@ function privateMessages(){
 /* ================= カード画面（朝・夜・休日） ================= */
 function showCard(html){ const c=$('card'); c.innerHTML=html; c.classList.add('show'); c.scrollTop=0; }
 function hideCard(){ $('card').classList.remove('show'); }
-
-const SIGNS_HP = ['階段を上がるだけで、息が切れる','帰りの電車で、立ったまま寝ていた','腰が痛くて、靴下がはきにくい','口内炎が3つできている'];
-const SIGNS_MT = ['布団に入っても、眠れない。スマホの通知音が頭の中で鳴る','食欲がない。今日はコンビニのおにぎり1個だけ','つなぐの通知が来るたびに、心臓がどきっとする','休みの日のことを考えても、何もしたくない','好きだった音楽を、最近聴いていない'];
+const SIGNS_HP=['階段を上がるだけで、息が切れる','帰りの電車で、立ったまま寝ていた','腰が痛くて、靴下がはきにくい','口内炎が3つできている'];
+const SIGNS_MT=['布団に入っても、眠れない。スマホの通知音が頭の中で鳴る','食欲がない。今日はコンビニのおにぎり1個だけ','つなぐの通知が来るたびに、心臓がどきっとする','休みの日のことを考えても、何もしたくない','好きだった音楽を、最近聴いていない'];
 function bodySigns(){
   const s=[];
   if(S.hp<40) s.push(pick(SIGNS_HP));
@@ -796,19 +1030,17 @@ function helpBox(){
   ・<a href="https://kokoro.mhlw.go.jp/" target="_blank" rel="noopener">こころの耳</a>（厚生労働省。働く人のメンタルヘルス相談）<br>
   ・労働条件相談ほっとライン 0120-811-610（長時間労働・残業代の相談。無料・匿名可）</div>`;
 }
-
 function nightCard(r){
-  const d=S.day;
-  const signs=bodySigns();
-  const otMon=S.week.ot/S.week.days.filter(x=>!x.off).length*22/60;
+  const signs=bodySigns(), wd=S.week.days.filter(x=>!x.off);
+  const otMon=S.week.ot/wd.length*22/60;
   showCard(`
    <div class="when">${dayLabel()}　${hm(S.leaveT)} 退勤</div>
    <h2>今日の結果</h2>
    <div class="box"><table>
      <tr><td>売上</td><td>${yen(r.sales)}</td></tr>
      <tr><td>客数（入口で帰った客）</td><td>${r.cust}人（${r.walk}人）</td></tr>
-     <tr><td>人件費率（目標25%）</td><td class="${r.rate>25?'minus':'plus'}">${r.rate.toFixed(1)}%</td></tr>
-     <tr><td>クレーム</td><td>${r.complaints}件</td></tr>
+     <tr><td>人件費率（目標28%）</td><td class="${r.rate>28?'minus':'plus'}">${r.rate.toFixed(1)}%</td></tr>
+     <tr><td>クレーム / 焦がした料理</td><td>${r.complaints}件 / ${r.burnt}皿</td></tr>
      <tr><td>今日の拘束時間</td><td>${(r.work/60).toFixed(1)}時間（休憩 ${r.rest}分）</td></tr>
      <tr><td>今日の残業</td><td>${(r.ot/60).toFixed(1)}時間</td></tr>
      <tr><td>今週の残業（このまま1か月なら）</td><td class="${otMon>=80?'minus':''}">${(S.week.ot/60).toFixed(1)}時間（約${Math.round(otMon)}時間）</td></tr>
@@ -822,10 +1054,8 @@ function nightCard(r){
      <button class="btn" onclick="openPhone()">つなぐを見る（未読 ${totalUnread()}）</button>
      <button class="btn main" onclick="sleepNow()">寝る</button>
    </div>`);
-  renderTop();
+  renderTop(); save();
 }
-function totalUnread(){ return Object.values(S.chats).reduce((a,c)=>a+unread(c),0); }
-
 function sleepNow(){
   const d=S.day;
   const home=(S.leaveT||20*60)+40;
@@ -833,17 +1063,16 @@ function sleepNow(){
   const wake = 24*60 + (nextOff? 10*60 : 7*60+40);
   let sleepMin = wake - home - 20;
   const after=()=>{
-    if(S.mental<40) sleepMin-=rnd(30,70); // 寝つけない
-    sleepMin=Math.max(60,sleepMin);
+    if(S.mental<40) sleepMin-=rnd(30,70);
+    sleepMin=Math.max(40,sleepMin);
     const hpGain = sleepMin/60*6.2*(S.mental<30?0.65:1);
-    const mtGain = sleepMin/60*0.9 - (S.week.days.at(-1)?.ot>180?3:0);
+    const mtGain = sleepMin/60*1.2 - ((S.week.days.at(-1)?.ot||0)>180?3:0);
     applyEff({hp:hpGain, mental:mtGain});
     S.flags.lastSleep=sleepMin;
     S.day++;
     if(S.day>7) return weekEnd();
     morningCard(sleepMin, hpGain);
   };
-  // 金曜の夜中：深夜の欠員
   if(d===5){
     S.t=25*60+10;
     startCall('saito',{
@@ -863,7 +1092,6 @@ function sleepNow(){
   }
   after();
 }
-
 function morningCard(sleepMin, hpGain){
   const D=DAYS[S.day];
   const h=Math.floor(sleepMin/60), m=Math.round(sleepMin%60);
@@ -871,33 +1099,28 @@ function morningCard(sleepMin, hpGain){
   if(S.flags.oneOpe){ extra+='<p class="sign">朝、深夜ワンオペのことが黒田にばれた。「防犯上ありえない」</p>'; applyEff({eval:-6}); S.flags.oneOpe=false; }
   if(S.flags.allNight){ extra+='<p class="sign">一睡もしないまま、土曜日の朝を迎えた。</p>'; S.flags.allNight=false; }
   if(S.flags.missOrder){ extra+='<p class="sign">昨日の発注が終わっていなかった。食材が足りないかもしれない。</p>'; }
-  if(D.type==='off'){ return offStart(sleepMin); }
+  if(D.type==='off') return offStart(sleepMin);
+  S.phase='morning';
   showCard(`
     <div class="when">${dayLabel()}</div>
     <h2>朝</h2>
     ${hpGain>0?`<p>${h}時間${m}分眠った。<span class="plus">体力 +${Math.round(hpGain)}</span></p>`:'<p class="dim">つづきから再開しました。</p>'}
     ${extra}
     ${shiftTableHTML()}
-    <p class="dim">赤い点線は、まだ連絡の来ていない欠員の印ではありません。欠員はその日にならないと分かりません。</p>
     <div class="acts"><button class="btn main" onclick="startDay()">出勤する</button></div>`);
   save();
 }
-
 function shiftTableHTML(){
   const L=(S.phase==='work'?S.entries:shiftsFor(S.day)).filter(x=>x.s<24*60).slice().sort((a,b)=>({kitchen:0,hall:1,wash:2})[a.area]-({kitchen:0,hall:1,wash:2})[b.area]||a.s-b.s);
-  const x0=9*60, x1=24*60, W=x1-x0;
+  const x0=9*60, x1=24*60, Wd=x1-x0;
   return `<div class="box"><h4>今日のシフト（9時〜24時。深夜は山田・斎藤）</h4><table class="shift">${L.map(x=>{
-    const s=SID[x.sid]; const a=Math.max(0,(x.s-x0)/W*100), w=(Math.min(x.e,x1)-Math.max(x.s,x0))/W*100;
+    const s=SID[x.sid]; const a=Math.max(0,(x.s-x0)/Wd*100), w=(Math.min(x.e,x1)-Math.max(x.s,x0))/Wd*100;
     const miss=['absent','noshow'].includes(x.status);
-    return `<tr><td>${AREAS[x.area].name.replace('・レジ','')}</td><td>${s.name}${s.type==='hs'?'<small>（高）</small>':''}</td><td>${hhmm(x.s)}-${hhmm(Math.min(x.e,24*60))}</td><td style="width:45%"><div class="tl"><i class="${miss?'x':x.sub||x.late?'s':''}" style="left:${a}%;width:${w}%"></i></div></td></tr>`;}).join('')}</table></div>`;
+    return `<tr><td>${AREA_JP[x.area]}</td><td>${s.name}${s.type==='hs'?'<small>（高）</small>':''}</td><td>${hhmm(x.s)}-${hhmm(Math.min(x.e,24*60))}</td><td style="width:45%"><div class="tl"><i class="${miss?'x':x.sub||x.late?'s':''}" style="left:${a}%;width:${w}%"></i></div></td></tr>`;}).join('')}</table></div>`;
 }
 
 /* ---------- 休みの日 ---------- */
-const OFF_BLOCKS=[
-  {name:'朝', time:10*60},
-  {name:'昼', time:14*60},
-  {name:'夜', time:19*60},
-];
+const OFF_BLOCKS=[{name:'朝',time:10*60},{name:'昼',time:14*60},{name:'夜',time:19*60}];
 function offStart(sleepMin){
   S.phase='off'; S.offBlock=0; S.offLog=[];
   showCard(`<div class="when">${dayLabel()}　休み</div><h2>週に一度の休み</h2>
@@ -906,6 +1129,7 @@ function offStart(sleepMin){
    <div class="acts"><button class="btn main" onclick="offNext()">ゆっくりする</button></div>`);
   save();
 }
+let offDone=null;
 function offNext(){
   const i=S.offBlock; if(i>=3) return offEnd();
   const B=OFF_BLOCKS[i]; S.t=B.time; S.offRest=1;
@@ -917,7 +1141,7 @@ function offNext(){
     showCard(`<div class="when">${dayLabel()}　休み（${B.name}）</div><h2>${B.name}</h2>
       <p>${S.offRest>=0.9?'何も起きなかった。少しだけ、自分の時間があった。':S.offRest>0.4?'休んでいるはずなのに、ずっと店のことを考えていた。':'休みが、ほとんど店のことで消えた。'}</p>
       <div class="box">${S.offLog.map(x=>`<div>${x}</div>`).join('')}</div>
-      <div class="acts"><button class="btn main" onclick="offNext()">${S.offBlock>=3?'寝る':'つづける'}</button></div>`);
+      <div class="acts"><button class="btn main" onclick="offNext()">${S.offBlock>=3?'夜を終える':'つづける'}</button></div>`);
     renderTop();
   };
   if(i===0) return offShortage(done);
@@ -939,7 +1163,6 @@ function offShortage(done){
   });
 }
 function offBossShift(done){
-  S.flags.bossShiftPending=true;
   say('boss','来週のシフトまだ？今日中に出して。人件費の数字も見直して', {t:13*60+48, choices:[
     {label:'「今から作ります」と返して、家でシフトを組む', act:'offShiftReply', arg:{k:'now'}},
     {label:'「明日出勤してすぐ出します」と返す', act:'offShiftReply', arg:{k:'tomorrow'}},
@@ -951,21 +1174,19 @@ function offBossShift(done){
       <button class="btn" onclick="openPhone('boss')">つなぐを開いて返事する</button>
       <button class="btn" onclick="offIgnoreBoss()">見なかったことにする（既読はついてしまう）</button>
     </div>`);
-  window._offDone=done;
+  offDone=done;
 }
 ACT.offShiftReply=(a)=>{
-  const c=chat('boss'); c.choices=[];
-  if(a.k==='now'){ mine('boss','今から作ります',1); applyEff({rest:-0.45, mental:-6, eval:4}); later(0,'noop'); say('boss','よろしく。人件費25%な',{quiet:true}); }
+  chat('boss').choices=[];
+  if(a.k==='now'){ mine('boss','今から作ります',1); applyEff({rest:-0.45, mental:-6, eval:4}); say('boss','よろしく。人件費28%な',{quiet:true}); }
   else { mine('boss','明日出勤してすぐ出します',1); applyEff({rest:-0.15, mental:-3, eval:-4}); say('boss','今日中って言ったよね',{quiet:true}); }
-  S.flags.bossShiftPending=false;
-  closePhone(); const d=window._offDone; window._offDone=null; d&&d();
+  closePhone(); const d=offDone; offDone=null; d&&d();
 };
 function offIgnoreBoss(){
   chat('boss').choices=[]; chat('boss').msgs.forEach(m=>m.seen=true);
   applyEff({rest:-0.2, eval:-8, mental:-4});
   say('boss','既読ついてるよね？',{quiet:true, t:15*60+2});
-  S.flags.bossShiftPending=false;
-  const d=window._offDone; window._offDone=null; d&&d();
+  const d=offDone; offDone=null; d&&d();
 }
 function offForeign(done){
   startCall('store',{
@@ -980,7 +1201,7 @@ function offForeign(done){
   });
 }
 function offEnd(){
-  S.leaveT=22*60+30-40; // 寝る時刻の計算用
+  S.leaveT=22*60+30-40;
   S.week.days.push({day:S.day, off:true});
   showCard(`<div class="when">${dayLabel()}　休み</div><h2>休みが終わる</h2>
     <div class="box">${S.offLog.map(x=>`<div>${x}</div>`).join('')}</div>
@@ -992,25 +1213,25 @@ function offEnd(){
 /* ---------- 終わり ---------- */
 function gameOver(kind){
   pauseSim(true); S.phase='end';
-  const T={
+  const TX={
     collapse:['倒れる',`${hm(S.t)}、厨房で目の前が真っ暗になった。\n気がつくと、救急車の中だった。「過労ですね」と医者に言われた。\n翌日、黒田から来た連絡は「シフトどうするの？」だった。`],
     burnout:['朝、起き上がれなかった',`目覚ましは鳴っていた。体は動かなかった。\nスマホには、店と黒田からの通知が23件。\n…このあと、心療内科で「適応障害」と言われる。`],
   }[kind];
-  showCard(`<div class="when">${dayLabel()}</div><h2>エンディング：${T[0]}</h2><p style="white-space:pre-wrap">${T[1]}</p>${helpBox()}
+  showCard(`<div class="when">${dayLabel()}</div><h2>エンディング：${TX[0]}</h2><p style="white-space:pre-wrap">${TX[1]}</p>${helpBox()}
     <div class="acts"><button class="btn main" onclick="restart()">最初からやり直す</button></div>`);
   localStorage.removeItem(SAVE_KEY);
 }
 function weekEnd(){
   S.phase='end';
-  const W=S.week, work=W.days.filter(d=>!d.off);
-  const rate=W.labor/W.sales*100, otMon=W.ot/work.length*22/60;
-  const rows=STAFF.filter(s=>!S.quit.includes(s.id)).sort((a,b)=>S.trust[b.id]-S.trust[a.id]).map(s=>`<tr><td>${s.full}（${TYPE_JP[s.type]}）</td><td>${Math.round(S.trust[s.id])}</td></tr>`).join('');
+  const Wk=S.week, work=Wk.days.filter(d=>!d.off);
+  const rate=Wk.labor/Wk.sales*100, otMon=Wk.ot/work.length*22/60;
+  const rows=active().sort((a,b)=>S.trust[b.id]-S.trust[a.id]).map(s=>`<tr><td>${s.full}（${TYPE_JP[s.type]}）</td><td>${Math.round(S.trust[s.id])}</td></tr>`).join('');
   showCard(`<div class="when">4/12〜4/18</div><h2>1週間が終わった</h2>
     <div class="box"><table>
-      <tr><td>週の売上</td><td>${yen(W.sales)}</td></tr>
-      <tr><td>週の人件費率</td><td class="${rate>25?'minus':'plus'}">${rate.toFixed(1)}%</td></tr>
-      <tr><td>クレーム / 入口で帰った客</td><td>${W.complaints}件 / ${W.walk}人</td></tr>
-      <tr><td>週の残業</td><td>${(W.ot/60).toFixed(1)}時間（1か月なら約${Math.round(otMon)}時間）</td></tr>
+      <tr><td>週の売上</td><td>${yen(Wk.sales)}</td></tr>
+      <tr><td>週の人件費率</td><td class="${rate>28?'minus':'plus'}">${rate.toFixed(1)}%</td></tr>
+      <tr><td>クレーム / 入口で帰った客</td><td>${Wk.complaints}件 / ${Wk.walk}人</td></tr>
+      <tr><td>週の残業</td><td>${(Wk.ot/60).toFixed(1)}時間（1か月なら約${Math.round(otMon)}時間）</td></tr>
       <tr><td>残業代</td><td>0円</td></tr>
       <tr><td>体力 / メンタル</td><td>${Math.round(S.hp)} / ${Math.round(S.mental)}</td></tr>
       <tr><td>上司の評価</td><td>${Math.round(S.eval)}</td></tr>
@@ -1023,7 +1244,174 @@ function weekEnd(){
   localStorage.removeItem(SAVE_KEY);
 }
 
-/* ================= 描画 ================= */
+/* ================= 3D ================= */
+const view=$('view');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+view.insertBefore(renderer.domElement, view.firstChild);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0d0f13);
+const camera=new THREE.PerspectiveCamera(45,1,0.1,200);
+scene.add(new THREE.HemisphereLight(0xffffff,0x40444f,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,1.4); sun.position.set(-6,16,10); scene.add(sun);
+const M=c=>new THREE.MeshLambertMaterial({color:c});
+const box=(w,h,d,c,x,y,z)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c)); m.position.set(x,y,z); scene.add(m); return m; };
+box(24,0.05,11.5,0xcdbb9c,0,-0.025,2.25);
+box(16,0.05,4.5,0x9aa1a8,4,-0.02,-5.75);
+box(4,0.05,4.5,0x8ea0a6,-6,-0.02,-5.75);
+box(4,0.05,4.5,0x6c6f78,-10,-0.02,-5.75);
+OBST.forEach(o=>{
+  const [x1,z1,x2,z2,k]=o, w=x2-x1, d=z2-z1, cx=(x1+x2)/2, cz=(z1+z2)/2;
+  const H={wall:1.1,counter:0.95,grill:0.9,sink:0.9,water:1.0,register:1.0,desk:0.75,sofa:0.45,table:0.74,chair:0.45}[k];
+  const C={wall:0x5a5f6b,counter:0xb7bcc4,grill:0x3d4046,sink:0xa8b4bc,water:0x7fb4d9,register:0x2f3440,desk:0x7a6650,sofa:0x5b6f8a,table:0x8b6a4a,chair:0x6e5640}[k];
+  if(k==='table'){ box(w,0.06,d,C,cx,H,cz); box(0.12,H,0.12,0x4a3a2a,cx,H/2,cz); }
+  else box(w,H,d,C,cx,H/2,cz);
+});
+const grillTops=GRILLS.map(g=>box(1.2,0.04,0.6,0x222222,g.x,0.93,g.z));
+const passPlates=[]; for(let i=0;i<8;i++){ const p=box(0.32,0.05,0.32,0xf3efe6,-0.4+i*0.9,0.99,-3.5); p.visible=false; passPlates.push(p); }
+const dirtyStack=box(0.5,0.3,0.5,0x9aa0a6,-6,1.05,-3.5); dirtyStack.visible=false;
+const tableDish=TABLES.map(t=>{ const p=box(0.5,0.05,0.8,0xe9e4da,t.x,0.79,t.z); p.visible=false; return p; });
+function floorText(text,x,z,size=0.9){
+  const c=document.createElement('canvas'); c.width=256; c.height=64; const g=c.getContext('2d');
+  g.font='bold 34px sans-serif'; g.fillStyle='rgba(255,255,255,.55)'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,128,32);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(size*4,size),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));
+  m.rotation.x=-Math.PI/2; m.position.set(x,0.02,z); scene.add(m);
+}
+floorText('厨房',3,-5.4); floorText('洗い場',-6,-5.0,0.7); floorText('事務所',-10,-6.0,0.7); floorText('入口',11,7.4,0.6); floorText('レジ',11,1.2,0.6); floorText('お冷',-2.5,-2.2,0.5); floorText('デシャップ',3,-2.0,0.6); floorText('下げ台',-6,-2.1,0.5); floorText('休憩',-9.1,-4.0,0.5);
+const geoBody=new THREE.CylinderGeometry(0.2,0.24,0.85,10), geoHead=new THREE.SphereGeometry(0.17,12,10);
+const meshes=new Map();
+function personMesh(a){
+  const g=new THREE.Group();
+  const col = a.kind==='mgr'?0xf2f2f2 : a.kind==='staff'? SID[a.sid].col : a.col;
+  const body=new THREE.Mesh(geoBody,M(col)); body.position.y=0.5; g.add(body);
+  const head=new THREE.Mesh(geoHead,M(0xf0d2b4)); head.position.y=1.08; g.add(head);
+  if(a.kind!=='cust'){ const ap=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.5,0.05),M(a.kind==='mgr'?0x222831:0x2a2a2a)); ap.position.set(0,0.48,0.22); g.add(ap); }
+  if(a.kind==='mgr'){ const ring=new THREE.Mesh(new THREE.RingGeometry(0.38,0.5,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,side:THREE.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.y=0.03; g.add(ring); }
+  const carry=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.1,0.26),M(0xffffff)); carry.position.set(0,0.95,0.32); carry.visible=false; g.add(carry); g.userData.carry=carry;
+  scene.add(g); return g;
+}
+const CARRY_COL={water:0x9fd3ff, food:0xb5651d, dish:0xf3efe6, dishes:0x9aa0a6};
+let camMode='follow'; const camPos=new THREE.Vector3(0,30,12), camLook=new THREE.Vector3();
+function resize(){ const w=view.clientWidth, h=view.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+window.addEventListener('resize',resize);
+const labelPool=[]; let labelN=0; const tmpV=new THREE.Vector3();
+function label(text,x,y,z,cls=''){
+  tmpV.set(x,y,z).project(camera);
+  if(tmpV.z>1) return;
+  const W2=view.clientWidth, H2=view.clientHeight;
+  const sx=(tmpV.x*0.5+0.5)*W2, sy=(-tmpV.y*0.5+0.5)*H2;
+  if(sx<-60||sx>W2+60||sy<-20||sy>H2+40) return;
+  let el=labelPool[labelN]; if(!el){ el=document.createElement('div'); $('labels').appendChild(el); labelPool.push(el); }
+  labelN++;
+  if(el._t!==text){ el.innerHTML=text; el._t=text; }
+  if(el._c!==cls){ el.className='lb '+cls; el._c=cls; }
+  el.style.display='block'; el.style.left=sx+'px'; el.style.top=sy+'px';
+}
+function render3D(){
+  if(!W){ for(const [id,g] of meshes){ scene.remove(g); meshes.delete(id); } labelPool.forEach(e=>e.style.display='none'); renderer.render(scene,camera); return; }
+  const alive=new Set();
+  W.agents.forEach(a=>{
+    alive.add(a.id);
+    let g=meshes.get(a.id); if(!g){ g=personMesh(a); meshes.set(a.id,g); }
+    g.position.set(a.x, a.sit?-0.22:0, a.z);
+    if(a.kind==='cust' && a.sit){ const t=TABLES.find(t=>Math.abs(t.x-a.x)<1.3&&Math.abs(t.z-a.z)<1); if(t) g.rotation.y=t.x>a.x?Math.PI/2:-Math.PI/2; }
+    else g.rotation.y=a.face||0;
+    const c=g.userData.carry; c.visible=!!a.carry; if(a.carry) c.material.color.setHex(CARRY_COL[a.carry.type]);
+  });
+  for(const [id,g] of meshes) if(!alive.has(id)){ scene.remove(g); meshes.delete(id); }
+  W.grills.forEach((g,i)=>{
+    const top=grillTops[i].material;
+    top.color.setHex(!g.tk?0x222222 : W.tgs<g.done?0xc96a1d : W.tgs<g.done+BURN?0x37b36b : 0x111111);
+  });
+  passPlates.forEach((p,i)=>p.visible=i<W.pass.length);
+  dirtyStack.visible=W.dirty>0; dirtyStack.scale.y=Math.min(3,0.3+W.dirty/8);
+  W.tables.forEach((t,i)=>{ const g=grp(t.group); tableDish[i].visible = t.state==='dirty' || (g && g.served>0); });
+  const m=W.mgr;
+  if(camMode==='follow' && m){ camPos.lerp(tmpV.set(m.x, 14.5, m.z+9.5),0.15); camLook.lerp(tmpV.set(m.x,0,m.z-0.2),0.15); }
+  else { const t=Math.tan(camera.fov*Math.PI/360), d=Math.max(13/(t*camera.aspect), 9.8/t); camPos.lerp(tmpV.set(0,d*0.93,d*0.36+0.3),0.15); camLook.lerp(tmpV.set(0,0,0.3),0.15); }
+  camera.position.copy(camPos); camera.lookAt(camLook);
+  renderer.render(scene,camera);
+  labelN=0;
+  W.agents.forEach(a=>{ if(a.kind==='staff') label(SID[a.sid].name+(a.act?'…':''),a.x,1.45,a.z,'n'); });
+  W.tables.forEach((t,i)=>{
+    const tb=TABLES[i], g=grp(t.group);
+    let s=null, cls='';
+    if(t.callout){ s='❗店長を呼んでいる'; cls='red'; }
+    else if(t.state==='dirty'){ s='🧹片付け'; cls='ylw'; }
+    else if(g && g.state==='seated' && !g.water){ s='💧お冷'; cls='blu'; }
+    else if(g && g.state==='seated' && !g.ordered && W.tgs>=g.readyAt){ s='📝注文'; cls='blu'; }
+    else if(g && g.state==='seated' && g.ordered){ s=`🍽 ${g.served}/${g.items}`; cls= W.tgs-g.orderAt>700?'ylw':''; }
+    else if(g && g.state==='eating'){ s='食事中'; cls='n'; }
+    label(`<small>${t.id}</small> `+(s||''), tb.x, 1.3, tb.z, s?cls:'n');
+  });
+  W.grills.forEach((g,i)=>{
+    if(!g.tk) return; const k=tk(g.tk);
+    if(W.tgs<g.done){ const p=(W.tgs-g.start)/(g.done-g.start); label(`${k.name}<span class="pb"><i style="width:${Math.round(p*100)}%"></i></span>`,GRILLS[i].x,1.4,GRILLS[i].z,''); }
+    else if(W.tgs<g.done+BURN) label(`できた！${k.name}`,GRILLS[i].x,1.4,GRILLS[i].z, W.tgs>g.done+BURN*0.6?'red':'grn');
+    else label('焦げた',GRILLS[i].x,1.4,GRILLS[i].z,'red');
+  });
+  const wq=waitingGroups().length; if(wq) label(`入口 ${wq}組待ち`,P.wait.x,1.6,P.wait.z,wq>=2?'red':'ylw');
+  const rq=regGroups().length; if(rq) label(`会計 ${rq}組`,P.regC.x,1.6,P.regC.z,'ylw');
+  if(W.pass.length) label(`料理 ${W.pass.length}皿`,3,1.4,-3.5,'grn');
+  const q=W.tickets.filter(k=>k.state==='queued').length; if(q) label(`伝票 ${q}枚`,3,1.6,-6.2,q>=5?'red':'ylw');
+  if(W.dirty) label(`洗い物 ${W.dirty}枚`,-6,1.4,-7.4,W.dirty>14?'red':'ylw');
+  if(W.clean<6) label(`きれいな皿 ${W.clean}枚`,3,1.9,-3.5,'red');
+  for(let i=labelN;i<labelPool.length;i++) labelPool[i].style.display='none';
+  const pr=$('prog');
+  if(m && m.act){ pr.style.display='block'; $('progT').textContent=m.act.job.label; $('progB').style.width=Math.min(100,m.act.t/m.act.dur*100)+'%'; }
+  else pr.style.display='none';
+  updateActBtn();
+}
+
+/* ---------- 操作 ---------- */
+const joy={x:0,y:0,on:false}; const keys={};
+const jEl=$('joy'), knob=$('knob');
+function joyMove(e){
+  const r=jEl.getBoundingClientRect(); const cx=r.left+r.width/2, cy=r.top+r.height/2;
+  let dx=e.clientX-cx, dy=e.clientY-cy; const d=Math.hypot(dx,dy), max=r.width/2-10;
+  if(d>max){ dx*=max/d; dy*=max/d; }
+  joy.x=dx/max; joy.y=dy/max; knob.style.transform=`translate(${dx}px,${dy}px)`;
+}
+jEl.addEventListener('pointerdown',e=>{ joy.on=true; jEl.setPointerCapture(e.pointerId); joyMove(e); });
+jEl.addEventListener('pointermove',e=>{ if(joy.on) joyMove(e); });
+const joyEnd=()=>{ joy.on=false; joy.x=joy.y=0; knob.style.transform=''; };
+jEl.addEventListener('pointerup',joyEnd); jEl.addEventListener('pointercancel',joyEnd);
+addEventListener('keydown',e=>{ keys[e.key.toLowerCase()]=true; if((e.key===' '||e.key==='Enter') && S.phase==='work' && !phoneOpen){ doBestJob(); e.preventDefault(); } });
+addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; });
+function mgrInput(dtReal){
+  const m=W.mgr; if(!m) return;
+  let vx=joy.x, vz=joy.y;
+  if(keys['a']||keys['arrowleft']) vx-=1; if(keys['d']||keys['arrowright']) vx+=1;
+  if(keys['w']||keys['arrowup']) vz-=1; if(keys['s']||keys['arrowdown']) vz+=1;
+  const mag=Math.hypot(vx,vz);
+  m.moving=false;
+  if(mag>0.2){
+    if(m.act) m.act=null;   // 歩くと、やっている仕事は中断
+    const sp=4.5*(S.hp<20?0.6:S.hp<40?0.85:1)*Math.min(1,mag)*dtReal;
+    const nx=m.x+vx/mag*sp, nz=m.z+vz/mag*sp;
+    if(walkable(nx,nz)){ m.x=nx; m.z=nz; } else if(walkable(nx,m.z)) m.x=nx; else if(walkable(m.x,nz)) m.z=nz;
+    m.face=Math.atan2(vx,vz); m.moving=true;
+  }
+}
+let bestJob=null;
+const MGR_ORDER=['apologize','cookTake','plate','serve','waterGive','order','seat','pay','serveTake','cookStart','drop','bus','wash','waterTake','office','rest'];
+function bestFor(m){ return jobsAt(m).filter(j=>near(m,j.at,1.3)).sort((a,b)=>MGR_ORDER.indexOf(a.kind)-MGR_ORDER.indexOf(b.kind)); }
+function updateActBtn(){
+  const m=W&&W.mgr, b=$('actBtn');
+  $('carry').textContent = m&&m.carry ? '持っている：'+m.carry.name+(m.carry.table?`（${m.carry.table}番卓）`:'') : '手ぶら';
+  if(!m || S.phase!=='work'){ b.disabled=true; b._k=''; return; }
+  if(m.act){ const k='act'; if(b._k!==k){ b._k=k; b.disabled=true; b.innerHTML=`作業中…<small>歩くと中断</small>`; } bestJob=null; return; }
+  const J=bestFor(m), V=J.filter(x=>jobValid(m,x)), j=V[0]||J[0];
+  bestJob=V[0]||null;
+  const key=j?(j.label+(bestJob?1:0)+V.length):'none';
+  if(b._k===key) return; b._k=key;
+  if(!j){ b.disabled=true; b.innerHTML='近づくと<br>仕事ができる'; return; }
+  b.disabled=!bestJob; b.innerHTML=j.label+(V.length>1?'<small>他にもできる仕事あり</small>':'');
+}
+function doBestJob(){ const m=W&&W.mgr; if(!m || m.act || !bestJob || !jobValid(m,bestJob)) return; startAct(m,bestJob); $('actBtn')._k=''; }
+$('actBtn').onclick=doBestJob;
+$('camBtn').onclick=()=>{ camMode=camMode==='follow'?'all':'follow'; $('camBtn').textContent=camMode==='follow'?'全体を見る':'店長を見る'; };
+
+/* ================= 画面の更新 ================= */
 function renderTop(){
   $('date').textContent = S.phase==='title'?'':dayLabel();
   $('clock').textContent = S.phase==='work'?hm(S.t):S.phase==='off'?'休み':'';
@@ -1032,60 +1420,57 @@ function renderTop(){
   document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on', +b.dataset.s===S.speed));
   $('tired').style.boxShadow = S.hp<25? `inset 0 0 ${80-S.hp*2}px ${40-S.hp}px rgba(0,0,0,.75)` : 'none';
 }
-function loadColor(w){ return w<4?'var(--ok)':w<10?'var(--warn)':'var(--bad)'; }
-function renderMap(){
-  if(S.phase!=='work') return;
-  const c=caps(S.t), m=S.t;
-  const pres=present(m);
-  const absentNow = S.gaps.filter(g=>!g.covered && g.s<=m && g.e>m);
-  for(const a of ['office','kitchen','hall','wash','rest']){
-    const el=$('a-'+a);
-    let h=`<h3>${AREAS[a].name}`;
-    if(a in WORK){ const w=waitOf(a,c); h+=`<em>${S.q[a]<0.5?'余裕':c[a]<0.05?'<span style="color:var(--bad)">誰もいない</span>':'待ち '+Math.round(w)+'分'}</em>`; }
-    h+='</h3>';
-    if(a in WORK){
-      const ppl=pres.filter(x=>x.area===a);
-      h+='<div class="chips">'+ppl.map(x=>`<span class="chip ${SID[x.sid].type==='hs'?'hs':''} ${x.sub?'sub':''}">${SID[x.sid].name}</span>`).join('')+
-        absentNow.filter(g=>g.area===a).map(g=>`<span class="chip miss">${SID[g.sid].name}×</span>`).join('')+'</div>';
-      if(a==='hall'){ const n=Math.min(18,Math.round(S.occ/2.2)); h+='<div id="tables">'+Array.from({length:18},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')+'</div>'; h+=`<div class="st">客席 ${n}/18卓・レジ・入口</div>`; }
-      if(a==='wash' && S.q.wash>22) h+='<div class="st" style="color:var(--bad)">皿が足りない→厨房が遅れる</div>';
-      const w=waitOf(a,c); h+=`<div class="load"><i style="width:${Math.min(100,w*6)}%;background:${loadColor(w)}"></i></div>`;
-    } else if(a==='office'){
-      h+=`<div class="st">${S.office>0?'日報・発注・報告 あと'+Math.ceil(S.office)+'分':'事務作業 済み'}</div>`;
-      h+=`<div class="load"><i style="width:${Math.min(100,S.office/1.5)}%;background:#6c8cff"></i></div>`;
-    } else {
-      h+=`<div class="st">体力が少しずつ戻る。<br>その間、現場は回らない</div>`;
-    }
-    if(S.loc===a) h+=`<span class="mgr">${S.t<S.busyUntil?'対応中':'店長'}</span>`;
-    el.innerHTML=h; el.classList.toggle('here',S.loc===a);
-  }
-  $('sales').innerHTML=`売上 <b>${yen(S.sales)}</b><br>客 ${S.cust}人・帰った客 ${S.walk}人`;
+function renderInfo(){
+  if(S.phase!=='work' || !W) return;
+  const q=W.tickets.filter(k=>k.state==='queued').length, ck=W.tickets.filter(k=>k.state==='cooking').length;
+  const free=W.tables.filter(t=>t.state==='free').length;
+  const st=(lab,val,bad)=>`<div class="st ${bad?'bad':''}">${lab}<b>${val}</b></div>`;
+  $('stats').innerHTML =
+    st('伝票（焼き中）',`${q}（${ck}）`, q>=5) + st('提供待ちの料理',W.pass.length+'皿', W.pass.length>=4) + st('きれいな皿',W.clean+'枚', W.clean<6) + st('洗い物',W.dirty+'枚', W.dirty>14) +
+    st('入口の待ち',waitingGroups().length+'組', waitingGroups().length>=2) + st('空き卓',free+'/12', false) + st('売上',yen(S.sales), false) +
+    st('事務作業', S.office>0?'あと'+Math.ceil(S.office)+'分':'済み', S.office>0 && S.t>17*60);
   const work=S.t-WORK_START+15;
-  $('ot').innerHTML=`拘束 <b>${(work/60).toFixed(1)}h</b><br>${S.t>=WORK_END?'<span style="color:var(--warn)">残業中（残業代なし）</span>':'定時 18:00'}`;
   $('leaveBtn').disabled = S.t<WORK_END;
+  $('leaveBtn').textContent = S.t<WORK_END ? '退勤（18時〜）' : `退勤（拘束${(work/60).toFixed(1)}h）`;
+  const staff=W.agents.filter(a=>a.kind==='staff'&&!a.leaving);
+  const doing=a=> a.act? a.act.job.label : a.task? '→ '+a.task.label : a.carry? a.carry.name+'を持っている' : '手が空いている';
+  const miss=S.gaps.filter(g=>!g.covered && g.s<=S.t+60 && g.e>S.t);
+  const sig=staff.map(a=>a.id+a.area+doing(a)).join()+miss.map(g=>g.sid).join();
+  const SL=$('staffList'); if(SL._s===sig) return; SL._s=sig;
+  SL.innerHTML = staff.map(a=>{
+    const s=SID[a.sid];
+    return `<div class="sr"><div class="nm">${s.name}<small>${TYPE_JP[s.type]}・〜${hhmm(a.entry.e)}</small></div><div class="doing">${doing(a)}</div><div class="ab">${['kitchen','hall','wash'].map(ar=>`<button data-a="${a.id}" data-ar="${ar}" class="${a.area===ar?'on':''}" ${s.sk[ar]?'':'style="opacity:.55"'}>${AREA_JP[ar]}</button>`).join('')}</div></div>`;
+  }).join('') + miss.map(g=>`<div class="sr miss"><div class="nm">${SID[g.sid].name}<small>${TYPE_JP[SID[g.sid].type]}</small></div><div class="doing">${g.kind==='noshow'?'来ていない（連絡なし）':'欠勤'}　〜${hhmm(g.e)}の${AREA_JP[g.area]}が空いている</div></div>`).join('');
+  SL.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const a=W.agents.find(x=>x.id===b.dataset.a); if(!a) return;
+    const ar=b.dataset.ar; if(a.area===ar) return;
+    a.area=ar; release(a); a.task=null; a.act=null; a.think=0;
+    const s=SID[a.sid];
+    log(`${s.name}さんに「${AREA_JP[ar]}に入って」と指示した${s.sk[ar]?'':'（慣れていない持ち場なので遅い）'}`);
+    SL._s='';
+  });
 }
-function renderLog(){ $('log').innerHTML=S.log.slice(-4).map(x=>`<div>${x}</div>`).join(''); }
+function renderLog(){ $('log').innerHTML=S.log.slice(-5).map(x=>`<div>${x}</div>`).join(''); }
 function renderBadge(){ const n=totalUnread(); $('pBadge').style.display=n?'block':'none'; $('pBadge').textContent=n; }
-function renderAll(){ renderTop(); renderMap(); renderLog(); renderBadge(); if(phoneOpen) renderPhone(); }
+function renderAll(){ renderTop(); renderInfo(); renderLog(); renderBadge(); if(phoneOpen) renderPhone(); }
 
 /* ---------- つなぐの画面 ---------- */
-function openPhone(cid){ phoneOpen=true; $('phone').classList.add('show'); curChat=cid||null; renderPhone(); }
+function openPhone(cid){ phoneOpen=true; $('phone').classList.add('show'); curChat=cid||null; lastPhoneSig=''; renderPhone(); }
 function closePhone(){ phoneOpen=false; curChat=null; $('phone').classList.remove('show'); renderBadge(); }
-let lastPhoneSig='';
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function renderPhone(){
   if(!phoneOpen) return;
   const list=$('plist'), ch=$('pchat'), act=$('pact');
   if(!curChat){
     $('pTitle').textContent='つなぐ'; $('pBack').style.display='none';
     list.style.display='block'; ch.style.display='none'; act.style.display='none';
-    // グループと、関係のある人を出す
     chat('group'); chat('boss');
     const cs=Object.values(S.chats).sort((a,b)=>b.last-a.last);
-    const extra = S.phase==='work' ? STAFF.filter(s=>!S.chats[s.id] && !S.quit.includes(s.id)) : [];
+    const extra = S.phase==='work' ? active().filter(s=>!S.chats[s.id]) : [];
     const sig='L'+cs.map(c=>c.id+c.msgs.length+unread(c)).join()+extra.length;
     if(sig===lastPhoneSig) return; lastPhoneSig=sig;
-    list.innerHTML = cs.map(c=>{ const lm=c.msgs.at(-1); const u=unread(c);
-      return `<button class="row" data-c="${c.id}"><div class="av" style="background:${c.col}">${c.ini}</div><div class="tx"><b>${c.name}</b><span>${lm?(lm.who==='me'?'あなた：':'')+lm.text:''}</span></div><time>${lm&&lm.t!=null?hhmm(lm.t):''}</time>${u?`<span class="badge" style="position:static">${u}</span>`:''}</button>`;}).join('')
+    list.innerHTML = cs.map(c=>{ const lm=c.msgs.at(-1), u=unread(c);
+      return `<button class="row" data-c="${c.id}"><div class="av" style="background:${c.col}">${c.ini}</div><div class="tx"><b>${c.name}</b><span>${lm?(lm.who==='me'?'あなた：':'')+esc(lm.text):''}</span></div><time>${lm&&lm.t!=null?hhmm(lm.t):''}</time>${u?`<span class="badge" style="position:static">${u}</span>`:''}</button>`;}).join('')
       + (extra.length?`<div style="padding:8px 12px;font-size:12px;color:#7b818d;background:#f5f6f8">スタッフ（トークを始める）</div>`+extra.map(s=>`<button class="row" data-c="${s.id}"><div class="av" style="background:${s.col}">${s.name[0]}</div><div class="tx"><b>${s.full}</b><span>${TYPE_JP[s.type]}・${s.memo}</span></div></button>`).join(''):'');
     list.querySelectorAll('.row').forEach(b=>b.onclick=()=>{ curChat=b.dataset.c; lastPhoneSig=''; renderPhone(); });
     return;
@@ -1097,58 +1482,46 @@ function renderPhone(){
   const sig='C'+curChat+c.msgs.length+c.msgs.map(m=>m.read||0).join('')+JSON.stringify(c.choices.map(x=>x.label))+S.gaps.map(g=>+g.covered+(g.recruited?1:0)).join('')+Math.floor(S.t/5);
   if(sig===lastPhoneSig) return; lastPhoneSig=sig;
   let lastD=null;
-  ch.innerHTML=c.msgs.map(m=>{
-    let sep='';
-    if(m.d && m.d!==lastD){ lastD=m.d; const D=DAYS[m.d]; if(D) sep=`<div class="msg sys"><div class="bub">${D.md}（${D.dow}）</div></div>`; }
-    return sep+msgHTML(m);
-  }).join('') || '<div class="msg sys"><div class="bub">まだメッセージはありません</div></div>';
-  function msgHTML(m){
+  const msgHTML=m=>{
     if(m.who==='sys') return `<div class="msg sys"><div class="bub">${m.text}</div></div>`;
-    if(m.who==='me'){
-      const rd = m.read? (curChat==='group'?`既読 ${m.read}`:'既読') : '';
-      return `<div class="msg me"><div class="meta">${rd}<br>${hhmm(m.t)}</div><div class="bub">${esc(m.text)}</div></div>`;
-    }
-    const st = m.who!=='them' ? SID[m.who] : null;
-    const col = st?st.col:c.col, ini = st?st.name[0]:c.ini;
+    if(m.who==='me'){ const rd=m.read?(curChat==='group'?`既読 ${m.read}`:'既読'):''; return `<div class="msg mine"><div class="meta">${rd}<br>${hhmm(m.t)}</div><div class="bub">${esc(m.text)}</div></div>`; }
+    const st=m.who!=='them'?SID[m.who]:null, col=st?st.col:c.col, ini=st?st.name[0]:c.ini;
     return `<div class="msg"><div class="av" style="background:${col}">${ini}</div><div>${st?`<div class="who">${st.name}</div>`:''}<div style="display:flex;gap:6px;align-items:flex-end"><div class="bub">${esc(m.text)}</div><div class="meta">${hhmm(m.t)}</div></div></div></div>`;
-  }
+  };
+  ch.innerHTML=c.msgs.map(m=>{ let sep=''; if(m.d&&m.d!==lastD){ lastD=m.d; const D=DAYS[m.d]; if(D) sep=`<div class="msg sys"><div class="bub">${D.md}（${D.dow}）</div></div>`; } return sep+msgHTML(m); }).join('') || '<div class="msg sys"><div class="bub">まだメッセージはありません</div></div>';
   ch.scrollTop=ch.scrollHeight;
-  // できること
   const btns=[];
-  c.choices.forEach((o,i)=>btns.push({label:o.label, fn:()=>ACT[o.act](o.arg)}));
+  c.choices.forEach(o=>btns.push({label:o.label, fn:()=>ACT[o.act](o.arg)}));
+  const st=SID[curChat];
   if(S.phase==='work'){
     const open=S.gaps.map((g,i)=>({g,i})).filter(({g})=>!g.covered && g.e>S.t+20);
-    if(curChat==='group') open.forEach(({g,i})=>{ if(!g.recruited) btns.push({label:`代打を募集する（${SID[g.sid].name}さんの ${hhmm(g.e)}まで ${AREAS[g.area].name}）`, fn:()=>ACT.recruit({gap:i})}); });
-    const st=SID[curChat];
+    if(curChat==='group') open.forEach(({g,i})=>{ if(!g.recruited) btns.push({label:`代打を募集する（${SID[g.sid].name}さんの ${hhmm(g.e)}まで ${AREA_JP[g.area]}）`, fn:()=>ACT.recruit({gap:i})}); });
     if(st){
       open.forEach(({g,i})=>{
         if(g.sid===curChat && g.kind==='noshow'){
           btns.push({label:'「今どこ？」と送る', fn:()=>ACT.where({sid:curChat})});
-          btns.push({label:'電話をかける', fn:()=>{ S.busyUntil=Math.max(S.busyUntil,S.t)+2; applyEff({mental:-1}); sys(curChat,'📞 不在着信（応答なし）'); log(`${st.name}さんに電話。出ない`); }});
+          btns.push({label:'電話をかける', fn:()=>{ applyEff({mental:-1}); sys(curChat,'📞 不在着信（応答なし）'); log(`${st.name}さんに電話。出ない`); }});
         } else if(eligible(g).some(s=>s.id===curChat) && !(g.asked&&g.asked[curChat])){
-          btns.push({label:`${hhmm(g.e)}まで ${AREAS[g.area].name}に入れないか頼む`, fn:()=>ACT.ask({gap:i, sid:curChat})});
+          btns.push({label:`${hhmm(g.e)}まで ${AREA_JP[g.area]}に入れないか頼む`, fn:()=>ACT.ask({gap:i, sid:curChat})});
         }
       });
       if(st.type==='hs' && open.some(({g})=>g.e>22*60 && g.sid!==curChat && st.sk[g.area])) btns.push({label:'（高校生は22時以降に働けないので頼めない）', fn:null});
     }
   }
   act.innerHTML='';
+  if(st) act.insertAdjacentHTML('beforeend', `<div class="hint">${st.full}（${TYPE_JP[st.type]}・${st.age}歳）信頼 ${Math.round(S.trust[curChat])}　${st.memo}</div>`);
   if(btns.length){
-    act.style.display='block';
-    act.innerHTML='<div class="hint">返事・できること</div>';
+    act.insertAdjacentHTML('beforeend','<div class="hint">返事・できること</div>');
     btns.forEach(b=>{ const e=document.createElement('button'); e.textContent=b.label; if(!b.fn) e.disabled=true; else e.onclick=()=>{ b.fn(); lastPhoneSig=''; renderPhone(); renderBadge(); }; act.appendChild(e); });
-  } else { act.style.display='none'; }
-  if(st0(curChat)) act.insertAdjacentHTML('afterbegin', `<div class="hint">${SID[curChat].full}（${TYPE_JP[SID[curChat].type]}・${SID[curChat].age}歳）信頼 ${Math.round(S.trust[curChat])}　${SID[curChat].memo}</div>`), act.style.display='block';
+  }
+  act.style.display = (btns.length||st)?'block':'none';
   renderBadge();
 }
-const st0=id=>!!SID[id];
-function esc(s){ return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 
-/* ================= 保存 ================= */
-const SAVE_KEY='tencho24-save-v1';
+/* ================= 保存・タイトル ================= */
+const SAVE_KEY='tencho24-save-v2';
 function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
-function restart(){ localStorage.removeItem(SAVE_KEY); S=newState(); titleCard(); renderAll(); }
-
+function restart(){ localStorage.removeItem(SAVE_KEY); S=newState(); W=null; titleCard(); renderAll(); }
 function titleCard(){
   S.phase='title';
   const has=localStorage.getItem(SAVE_KEY);
@@ -1157,11 +1530,13 @@ function titleCard(){
     <p>新卒1年目の4月。研修が終わったと思ったら、24時間営業のファミレス「○○食堂 駅前店」の店長を任された。</p>
     <p>アルバイト16人。休みは週に1日。残業代は「管理職だから」出ない。</p>
     <div class="box"><h4>遊び方</h4>
-      <p>・勤務中は時間がリアルに進みます（1倍で、1秒＝2分。1日はだいたい5分）。</p>
-      <p>・店の見取り図をタップすると、店長がそこに入って手伝います。混んでいる場所（赤）に入ると回りますが、<b>体力</b>が減ります。</p>
-      <p>・事務所では、日報・発注などの事務作業が進みます。終わらないまま帰ると、あとで困ります。</p>
-      <p>・欠勤の連絡や上司の指示は、右下の<b>つなぐ</b>（連絡アプリ）に来ます。代打は、グループで募集するか、個人に頼みます。</p>
-      <p>・体力かメンタルが0になったら、終わりです。ギリギリで1週間を乗り切ってください。</p>
+      <p>・左下のスティック（パソコンは W A S D か矢印キー）で、店の中を歩きます。</p>
+      <p>・何かの近くに行くと、右下のボタンにできる仕事が出ます。押すとやります（パソコンはスペースキー）。歩くと中断します。</p>
+      <p class="flow">お客の流れ：<b>入口でご案内</b> → <b>お冷</b> → <b>注文</b> → 厨房で<b>焼く</b>（放っておくと焦げる）→ デシャップで<b>盛り付け</b>（きれいな皿が要る）→ <b>配膳</b> → 食事 → <b>お会計</b> → <b>片付け</b> → 下げ台 → <b>洗い物</b></p>
+      <p>・スタッフも自分の持ち場で動きます。下の一覧のボタンで、持ち場を変えられます。</p>
+      <p>・事務所のパソコンで日報や発注などの事務作業。休憩室のソファで休憩できます。</p>
+      <p>・欠勤の連絡や上司の指示は<b>つなぐ</b>（連絡アプリ）に来ます。体力かメンタルが0になったら終わりです。</p>
+      <p>・時間は1倍で、現実の1秒がゲームの15秒。暇な時間は「早送り」で。</p>
     </div>
     <p class="dim">この話はフィクションです。でも、似たことは今日もどこかの店で起きています。</p>
     <div class="acts">
@@ -1169,8 +1544,8 @@ function titleCard(){
       <button class="btn ${has?'':'main'}" onclick="newGame()">はじめから</button>
     </div>`);
 }
-function newGame(){ S=newState(); S.phase='morning'; morningIntro(); }
-function morningIntro(){
+function newGame(){
+  S=newState(); S.phase='morning';
   showCard(`<div class="when">${dayLabel()}</div><h2>初出勤</h2>
     <p>前の店長は、先月「体調不良」で休職したらしい。引き継ぎのノートには「田中さんと加藤さんを頼れ」とだけ書いてあった。</p>
     ${shiftTableHTML()}
@@ -1179,30 +1554,29 @@ function morningIntro(){
 function loadGame(){
   try{ S=JSON.parse(localStorage.getItem(SAVE_KEY)); }catch(e){ return newGame(); }
   if(S.phase==='off') return offStart(S.flags.lastSleep||480);
+  if(S.phase==='night'){ S.day++; if(S.day>7) return weekEnd(); }
   morningCard(S.flags.lastSleep||420, 0);
 }
 
 /* ================= つなぎこみ ================= */
 S=newState();
-document.querySelectorAll('.area').forEach(b=>b.onclick=()=>{
-  if(S.phase!=='work') return;
-  const a=b.dataset.a; if(S.loc===a) return;
-  if(S.t<S.busyUntil){ toast('店長','いまは手が離せない',{ms:1500}); return; }
-  S.loc=a; S.busyUntil=S.t+1; // 移動に1分
-  renderMap();
-});
 document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>{ S.speed=+b.dataset.s; renderTop(); });
 $('phoneBtn').onclick=()=>openPhone();
 $('pClose').onclick=closePhone;
 $('pBack').onclick=()=>{ curChat=null; lastPhoneSig=''; renderPhone(); };
 $('leaveBtn').onclick=()=>leaveWork(false);
 $('shiftBtn').onclick=()=>{
+  if(S.phase!=='work') return;
   pauseSim(true);
   showCard(`<div class="when">${dayLabel()}　${hm(S.t)}</div><h2>シフト表</h2>${shiftTableHTML()}<p class="dim">見ている間は、時間が止まります。</p><div class="acts"><button class="btn main" id="shClose">閉じる</button></div>`);
   $('shClose').onclick=()=>{ hideCard(); pauseSim(false); };
 };
-setInterval(tick, 250);
+Object.assign(window,{openPhone,sleepNow,startDay,offNext,offIgnoreBoss,restart,loadGame,newGame,closePhone,offEnd});
+Object.defineProperty(window,"G",{get:()=>({goto,moveAlong,near,MGR_ORDER,S,W,simStep,jobsAt,jobValid,startAct,leaveWork,bestFor,ACT,chat,callState,paused,mgrInput,findPath,walkable,gameOver,weekEnd})});
+resize();
+camera.position.set(0,30,12); camera.lookAt(0,0,0);
 titleCard(); renderAll();
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
