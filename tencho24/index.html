@@ -822,6 +822,7 @@ function simStep(dt, fast){
   const due=S.pending.filter(p=>p.at<=S.t);
   if(due.length){ S.pending=S.pending.filter(p=>p.at>S.t); due.forEach(p=>{ if(!fast || p.act==='readMark' || p.act==='groupNone') ACT[p.act]?.(p.arg); }); }
   if(!fast) runScript();
+  if(S.phase==='work') staffMsgTick(fast);
 }
 function openGap(i, kind, quiet){
   const x=S.entries[i];
@@ -855,6 +856,67 @@ const SCRIPT = {
   6:[ {t:9*60+10, f(){ say('boss','土日は売上の勝負。客を逃がすなよ'); }} ],
   7:[ {t:9*60, f(){ if(Math.random()<.6) absenceLine('inoue', 8*60+31, '店長すみません、熱が38度あって…今日休ませてください。本当にすみません'); }} ],
 };
+/* ---------- スタッフからの連絡（延々と届く） ---------- */
+// 忙しかった・あの人と入りたくない・体調不良・シフトの希望・愚痴・辞めたい匂わせ…
+function staffMsg(night){
+  const onShift=new Set(W&&!night?W.agents.filter(a=>a.kind==='staff').map(a=>a.sid):[]);   // 今いっしょに働いている人は、店では送ってこない
+  const pool=active().filter(s=>(!['yamada','saito'].includes(s.id) || night) && !onShift.has(s.id));
+  if(!pool.length) return;
+  const s=pick(pool), id=s.id, tr=S.trust[id];
+  const c=chat(id); if(c.choices.length) return;   // 返事待ちの人からは重ねない
+  const other=pick(active().filter(x=>x.id!==id)).name;
+  const T=[];
+  const add=(w,text,ch)=>T.push({w,text,ch});
+  const R=(label,text,eff,then)=>({label, act:'reply', arg:{cid:id, text, eff, then}});
+  add(3, pick([`今日ほんとに忙しすぎました。休憩も取れなかったんですけど、人増やしてもらえないんですか？`,`お疲れさまです。今日のピーク、ホール2人は無理です。毎回これなら考えます`,`洗い物、結局ずっと私がやってたんですけど。時給同じですよね？`]),
+    [R('ごめん。上にも相談してみる','ごめんね、本当にありがとう。人のことは上にも相談してみる',{trust:{[id]:2}, mental:-0.5}),
+     R('みんな同じだから、頑張ろう','みんな同じ状況だから、なんとか頑張ろう',{trust:{[id]:-3}},[{delay:rnd(3,10),arg:{cid:id,text:'…そうですか。わかりました'}}]),
+     {label:'（スタンプだけ送る）', act:'reply', arg:{cid:id, text:'🙇', eff:{trust:{[id]:-1}}}}]);
+  add(2, pick([`${other}さんと同じシフト、もう無理です。言い方がきつくて…外してもらえませんか`,`${other}さんがいると空気悪くなるの、店長気づいてます？同じ日はやめてほしいです`,`正直に言います。${other}さんとは一緒に入りたくないです`]),
+    [R('わかった、シフトで考えてみる','言いにくいことを教えてくれてありがとう。シフトで考えてみるね',{trust:{[id]:2}, mental:-1}),
+     R('何があったか、聞かせて','何があったか、今度ちゃんと聞かせて',{trust:{[id]:3}, mental:-1.5, office:5},[{delay:rnd(5,15),arg:{cid:id,text:'長くなりますけど…（長文が届いた）'}}]),
+     R('大人なんだから、うまくやって','仕事なんだから、そこはうまくやってほしい',{trust:{[id]:-5}})]);
+  add(2, pick([`すみません、熱っぽくて…明日、もしかしたら無理かもしれません。また朝連絡します`,`お腹の調子が悪くて、病院行ってきます。次のシフトに響いたらすみません`,`最近ずっと頭痛がひどくて…シフト減らしてもらえませんか`]),
+    [R('お大事に。無理しないでね','了解、お大事に。無理しないでね',{trust:{[id]:2}}),
+     R('明日の朝までに、行けるか決めて','わかった。行けるかどうか、明日の朝までに決めて連絡して',{trust:{[id]:-3}})]);
+  add(2, pick([`来月テストなので、2週間ほど週1にしてください`,`扶養の関係で、今年はもうあまり入れません。すみません`,`来週の土曜、友達の結婚式なので休みたいです（もう出しましたよね？）`,`シフト、もう少し早く出してもらえませんか？予定が立てられないです`]),
+    [R('了解、調整する','了解です。調整します',{trust:{[id]:1}, office:3}),
+     R('今は人がいないから、厳しい','ごめん、今は人がいなくて厳しい',{trust:{[id]:-4}},[{delay:rnd(3,12),arg:{cid:id,text:'…前から言ってたんですけど'}}])]);
+  add(2, pick([`${other}さん、また休憩長くないですか？店長から言ってください`,`${other}さん、レジ締めのとき毎回いなくなるんですけど`,`新人の子に誰も教えてないです。私も余裕ないです`]),
+    [R('教えてくれてありがとう。見ておく','ありがとう。こっちで見ておくね',{trust:{[id]:1}}),
+     R('気にしすぎじゃない？','ちょっと気にしすぎじゃないかな',{trust:{[id]:-4}})]);
+  add(1, pick([`今月の給料、残業の分がついてなかったんですけど`,`制服のボタン取れました。替えありますか？`,`ロッカーの鍵なくしました…`]),
+    [R('確認しておく','確認しておきます',{trust:{[id]:2}, office:8}),
+     R('本部に直接聞いて','それは本部に直接聞いてもらえる？',{trust:{[id]:-3}})]);
+  if(tr<50) add(2, pick([`店長、ちょっと相談があるんですけど…今度時間もらえますか`,`正直、この店続けるか迷ってます`]),
+    [R('いつでも聞くよ','もちろん。いつでも聞くよ',{trust:{[id]:3}, mental:-1}),
+     R('今忙しいから、落ち着いたら','ごめん、今バタバタしてるから、落ち着いたら話そう',{trust:{[id]:-3}})]);
+  if(night) add(3, pick([`店長、起きてます？`,`夜分すみません。明日のシフトって何時からでしたっけ`,`今日のことでずっともやもやしてて…`]),
+    [R('起きてるよ。どうした？','起きてるよ。どうした？',{trust:{[id]:2}, mental:-0.5, rest:-0.05}),
+     {label:'（寝たふりをする）', act:'reply', arg:{cid:id, eff:{trust:{[id]:-1}}}}]);
+  if(tr>=65) add(1, pick([`今日フォローありがとうございました。店長も休んでくださいね`,`店長、ちゃんと寝てます？差し入れロッカーに入れときました`]),
+    [R('ありがとう、助かった','ありがとう。本当に助かったよ',{mental:2, trust:{[id]:1}})]);
+  let r=Math.random()*T.reduce((a,x)=>a+x.w,0), m=T[0];
+  for(const x of T){ r-=x.w; if(r<=0){ m=x; break; } }
+  say(id, m.text, {choices:m.ch, quiet:night||!W||!W.mgr, t:night?night:undefined});
+  c.choiceAt=absT();
+}
+// 返事をしないまま放っておくと、信頼が下がる
+function staffMsgIgnored(){
+  for(const c of Object.values(S.chats)){
+    if(!SID[c.id] || !c.choices.length || !c.choiceAt || absT()-c.choiceAt<240) continue;
+    if(!c.choices.some(o=>o.act==='reply')) continue;
+    c.choices=[]; c.choiceAt=0;
+    S.trust[c.id]=clamp(S.trust[c.id]-2);
+    sys(c.id, pick(['（返事がないので、あきらめたようだ）','（既読のまま、時間がたった）']));
+    if(Math.random()<0.4) say(c.id, pick(['既読無視ですか','…もういいです','返事ないんですね']), {quiet:true});
+  }
+}
+function staffMsgTick(fast){
+  if(S.nextMsg==null) S.nextMsg=S.t+rnd(15,35);
+  if(S.t>=S.nextMsg){ S.nextMsg=S.t+rnd(30,60); staffMsg(); }
+  if(Math.floor(S.t)%10===0) staffMsgIgnored();
+}
 function runScript(){
   (S.bossTimes||[]).forEach((t,i)=>{ const k='bv'+S.day+'_'+i; if(!S.flags[k] && S.t>=t){ S.flags[k]=1; bossEnter('rant'); } });
   (SCRIPT[S.day]||[]).forEach((ev,i)=>{ const k='sc'+S.day+'_'+i; if(!S.flags[k] && S.t>=ev.t){ S.flags[k]=1; ev.f(); } }); }
@@ -1087,7 +1149,7 @@ function startDay(){
   S.office=90+(S.flags.reportDue?30:0)+(S.day>=6?15:0); S.flags.reportDue=false;
   S.sales=0; S.cust=0; S.walk=0; S.complaints=0; S.restMin=0; S.burnt=0; S.leaveT=null;
   S.entries=shiftsFor(S.day); S.gaps=[]; S.pending=[];
-  S.t=WORK_START-30; W=newWorld();
+  S.t=WORK_START-30; W=newWorld(); S.nextMsg=WORK_START+rnd(10,30);
   // 黒田が来る時刻（昼のピーク前後と夕方。5日目は予告の14時もある）
   S.bossTimes = S.day===1 ? [16*60+30] : (Math.random()<0.5?[rnd(11*60+20,13*60+40), rnd(17*60,20*60+30)]:[pick([rnd(11*60+20,13*60+40), rnd(17*60,20*60+30)])]).map(Math.round);
   for(let k=0;k<30*60;k+=2) simStep(2,true);   // 9時の時点で、店にはもうお客がいる
@@ -1140,6 +1202,8 @@ function laborCost(){
   return sum;
 }
 function endOfDay(){
+  // 帰ってからも、夜中まで届く
+  { const n=Math.round(rnd(2,4)); for(let i=0;i<n;i++) staffMsg(Math.round(rnd(22*60+20,25*60+30))); }
   const nightSales=rnd(40000,55000);
   const sales=S.sales+nightSales, labor=laborCost(), rate=labor/sales*100;
   const work=S.leaveT-WORK_START+15, ot=Math.max(0, work-60-480);
@@ -1230,7 +1294,7 @@ function sleepNow(){
     if(S.mental<40) sleepMin-=rnd(30,70);
     sleepMin=Math.max(40,sleepMin);
     const hpGain = sleepMin/60*6.2*(S.mental<30?0.65:1);
-    const mtGain = sleepMin/60*1.2 - ((S.week.days.at(-1)?.ot||0)>180?3:0);
+    const mtGain = sleepMin/60*2.4 - ((S.week.days.at(-1)?.ot||0)>180?3:0);
     applyEff({hp:hpGain, mental:mtGain});
     S.flags.lastSleep=sleepMin;
     S.day++;
@@ -1287,6 +1351,7 @@ function shiftTableHTML(){
 const OFF_BLOCKS=[{name:'朝',time:10*60},{name:'昼',time:14*60},{name:'夜',time:19*60}];
 function offStart(sleepMin){
   S.phase='off'; S.offBlock=0; S.offLog=[];
+  { const n=Math.round(rnd(2,3)); for(let i=0;i<n;i++) staffMsg(Math.round(rnd(9*60,13*60))); }
   showCard(`<div class="when">${dayLabel()}　休み</div><h2>週に一度の休み</h2>
    <p>${Math.floor(sleepMin/60)}時間${Math.round(sleepMin%60)}分眠った。目覚ましをかけずに寝たのは、いつ以来だろう。</p>
    <p class="dim">今日は何も起きなければ、しっかり回復できる。……何も起きなければ。</p>
