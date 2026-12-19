@@ -33,7 +33,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #view canvas{display:block;width:100%;height:100%}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;background:rgba(20,22,27,.82);color:#fff;line-height:16px}
-.lb.n{background:transparent;color:#dfe3ea;font-weight:500;text-shadow:0 1px 2px #000;font-size:10px}
+.lb.n{background:rgba(255,255,255,.82);color:#1b1d22;font-weight:700;font-size:10px;padding:0 6px}
+.lb.n i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px;vertical-align:0}
+.lb.me{background:#ffd400;color:#1b1d22}
 .lb.red{background:#c63d33}.lb.ylw{background:#b9851f}.lb.grn{background:#2b8a5b}.lb.blu{background:#2f5fb3}
 .lb .pb{display:block;height:3px;background:#0008;border-radius:2px;margin:1px 0 1px}
 .lb .pb i{display:block;height:100%;background:#fff;border-radius:2px}
@@ -42,12 +44,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 #actBtn{position:absolute;right:14px;bottom:18px;width:118px;min-height:96px;border-radius:22px;border:0;background:#e8eaee;color:#14161b;font-weight:800;font-size:14px;line-height:1.25;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #actBtn:disabled{background:rgba(255,255,255,.12);color:rgba(255,255,255,.45);box-shadow:none}
 #actBtn small{display:block;font-weight:500;font-size:11px;margin-top:3px;opacity:.75}
-#carry{position:absolute;left:10px;top:8px;font-size:12px;background:rgba(20,22,27,.8);border-radius:10px;padding:3px 9px}
-#viewBtns{position:absolute;right:10px;top:8px;display:flex;gap:6px}
-#viewBtns button{background:rgba(20,22,27,.8);border:1px solid #444b5a;border-radius:10px;font-size:12px;padding:4px 9px}
-#prog{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:170px;background:rgba(20,22,27,.85);border-radius:10px;padding:5px 8px;font-size:12px;text-align:center;display:none}
-#prog .pb{height:6px;background:#0e1014;border-radius:3px;margin-top:3px;overflow:hidden}
-#prog .pb i{display:block;height:100%;background:#e8eaee}
+#nowCap{position:absolute;left:8px;right:8px;top:8px;z-index:3;background:rgba(20,22,27,.86);border:1px solid rgba(255,212,0,.55);border-radius:12px;padding:5px 10px;pointer-events:none}
+#nowCap.alert{border-color:#ff5a4a;background:rgba(80,20,18,.9)}
+#capMain{font-size:14px;font-weight:800;line-height:1.3;color:#ffe066}
+#nowCap.alert #capMain{color:#ffb3ab}
+#capSub{font-size:11px;color:#c9ced8;line-height:1.3;margin-top:1px}
+#nowCap .pb{height:6px;background:#0e1014;border-radius:3px;margin:3px 0 1px;overflow:hidden}
+#nowCap .pb i{display:block;height:100%;background:#ffd400;border-radius:3px}
+#pip{position:absolute;z-index:2;border:2px solid rgba(255,255,255,.75);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.5);cursor:pointer}
+#pip span{position:absolute;left:4px;top:2px;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+#viewBtns{position:absolute;right:8px;bottom:128px;display:flex;flex-direction:column;gap:6px;z-index:2}
+#viewBtns button{background:rgba(20,22,27,.8);border:1px solid #5a6378;border-radius:10px;font-size:12px;padding:5px 9px;color:#fff}
 #info{flex:1;min-height:0;overflow:auto;background:var(--bg);padding:6px 8px 8px}
 #stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .st{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 6px;font-size:11px;color:var(--muted);line-height:1.3}
@@ -72,7 +79,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
 .btn.main{background:#e8eaee;color:#14161b;border-color:#e8eaee;font-weight:700}
 .btn:disabled{opacity:.35}
-#toasts{position:absolute;top:118px;left:60px;right:60px;z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#toasts{position:absolute;top:118px;left:8px;right:8px;z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}
 .toast{pointer-events:auto;background:rgba(36,40,49,.93);border:1px solid #444b5a;border-radius:10px;padding:4px 9px;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:tin .25s ease}
 .toast small{display:inline;margin-right:6px;color:var(--line-green);font-size:11px;font-weight:700}
 .toast.alert small{color:#ff8d82}
@@ -161,9 +168,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   <div id="view">
     <div id="labels"></div>
-    <div id="carry">手ぶら</div>
-    <div id="viewBtns"><button id="camBtn">全体を見る</button></div>
-    <div id="prog"><span id="progT"></span><div class="pb"><i id="progB"></i></div></div>
+    <div id="nowCap" hidden><div id="capMain"></div><div class="pb" hidden><i id="capBar"></i></div><div id="capSub"></div></div>
+    <div id="pip" hidden><span>全体</span></div>
+    <div id="viewBtns"><button id="camReset">向きを戻す</button><button id="camBtn">全体を見る</button></div>
     <div id="joy"><div id="knob"></div></div>
     <button id="actBtn" disabled>近づくと<br>仕事ができる</button>
   </div>
@@ -732,7 +739,7 @@ function spawnGroup(){
   const g={id:uid++, size, state:'entering', members:[], water:false, ordered:false, bill:0};
   const qn=W.groups.filter(x=>x.state==='entering'||x.state==='waiting').length;
   for(let i=0;i<size;i++){
-    const m={id:'c'+uid++,kind:'cust',g:g.id,x:P.door.x+0.3*i,z:P.door.z+0.3*(i%2),path:[],speed:0.16,col:pick(CUST_COL)};
+    const m={id:'c'+uid++,kind:'cust',kid:size>=3&&i>=2&&Math.random()<0.55,g:g.id,x:P.door.x+0.3*i,z:P.door.z+0.3*(i%2),path:[],speed:0.16,col:pick(CUST_COL)};
     W.agents.push(m); g.members.push(m); g.bill+=rnd(850,1350);
     goto(m,{x:P.wait.x-1.1*qn-0.35*i, z:P.wait.z+0.6+0.35*(i%2)});
   }
@@ -1245,54 +1252,373 @@ function weekEnd(){
 }
 
 /* ================= 3D ================= */
+// 見せ方は「作業員さん 3Dおさんぽ」にそろえる：トゥーンの人形、黄色い輪の目印、「いま」の字幕、全体の小窓
 const view=$('view');
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 view.insertBefore(renderer.domElement, view.firstChild);
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0d0f13);
+const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(45,1,0.1,200);
-scene.add(new THREE.HemisphereLight(0xffffff,0x40444f,1.6));
-const sun=new THREE.DirectionalLight(0xffffff,1.4); sun.position.set(-6,16,10); scene.add(sun);
-const M=c=>new THREE.MeshLambertMaterial({color:c});
-const box=(w,h,d,c,x,y,z)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c)); m.position.set(x,y,z); scene.add(m); return m; };
-box(24,0.05,11.5,0xcdbb9c,0,-0.025,2.25);
-box(16,0.05,4.5,0x9aa1a8,4,-0.02,-5.75);
-box(4,0.05,4.5,0x8ea0a6,-6,-0.02,-5.75);
-box(4,0.05,4.5,0x6c6f78,-10,-0.02,-5.75);
+camera.layers.enable(1);
+const pipCam=new THREE.OrthographicCamera(-13,13,9,-9,0.1,80);
+pipCam.layers.enable(2); pipCam.position.set(0,40,0.001); pipCam.lookAt(0,0,0);
+const hemi=new THREE.HemisphereLight(0xfff6ea,0x6b6156,1.5); scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,1.6); sun.position.set(-7,18,9); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-15,right:15,top:12,bottom:-12,near:1,far:50}); sun.shadow.bias=-0.0006;
+scene.add(sun);
+
+// トゥーン用の3段階グラデーション（いらすとやっぽい、やわらかい影）
+const gradMap=(()=>{ const d=new Uint8Array([150,150,150,255,215,215,215,255,255,255,255,255]); const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat); t.minFilter=t.magFilter=THREE.NearestFilter; t.needsUpdate=true; return t; })();
+const TM=new Map(); function toon(c){ if(!TM.has(c)) TM.set(c,new THREE.MeshToonMaterial({color:c,gradientMap:gradMap})); return TM.get(c); }
+const OM=new Map(); function outl(c){ if(!OM.has(c)) OM.set(c,new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(0.55),side:THREE.BackSide})); return OM.get(c); }
+function part(geo,c,ol=0,mat){ const m=new THREE.Mesh(geo,mat||toon(c)); if(ol){ geo.computeBoundingSphere(); const o=new THREE.Mesh(geo,outl(c)); o.scale.setScalar(1+ol/(geo.boundingSphere.radius||.1)); o.raycast=()=>{}; m.add(o); } return m; }
+const box=(w,h,d,c,x,y,z,{cast=true,ol=0,parent=scene}={})=>{ const m=part(new THREE.BoxGeometry(w,h,d),c,ol); m.position.set(x,y,z); m.castShadow=cast; m.receiveShadow=true; parent.add(m); return m; };
+const cyl=(rt,rb,h,c,x,y,z,seg=16,parent=scene)=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),toon(c)); m.position.set(x,y,z); m.castShadow=true; parent.add(m); return m; };
+
+/* ---------- 床と外 ---------- */
+function tileTex(a,b,n,line){
+  const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d');
+  const s=128/n; for(let i=0;i<n;i++) for(let j=0;j<n;j++){ g.fillStyle=(i+j)%2?a:b; g.fillRect(i*s,j*s,s,s); }
+  if(line){ g.strokeStyle=line; g.lineWidth=2; for(let i=0;i<=n;i++){ g.beginPath(); g.moveTo(i*s,0); g.lineTo(i*s,128); g.stroke(); g.beginPath(); g.moveTo(0,i*s); g.lineTo(128,i*s); g.stroke(); } }
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t;
+}
+function floor(w,d,x,z,tex,rep){ const t=tex.clone(); t.needsUpdate=true; t.repeat.set(w/rep,d/rep); const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshToonMaterial({map:t,gradientMap:gradMap})); m.rotation.x=-Math.PI/2; m.position.set(x,0.001,z); m.receiveShadow=true; scene.add(m); return m; }
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(120,120),toon(0x5d636b)); ground.rotation.x=-Math.PI/2; ground.position.y=-0.02; ground.receiveShadow=true; scene.add(ground);
+floor(24,11.5,0,2.25,tileTex('#d8b98d','#cfae80',2,'#b8946a'),1.6);          // ホール：木の床
+floor(16,4.6,4,-5.75,tileTex('#c9cfd4','#bcc3c9',4,'#9aa3ab'),1.2);          // 厨房：タイル
+floor(4,4.6,-6,-5.75,tileTex('#b9c7cc','#aebdc3',4,'#8fa0a6'),1.2);          // 洗い場
+floor(4,4.6,-10,-5.75,tileTex('#8f8b84','#86827b',2,null),1.2);             // 事務所
+// 駐車場の白線・歩道
+for(let i=0;i<6;i++) box(0.12,0.01,5,0xf2f2f2,14.5+i*2.6,0,-3,{cast:false});
+box(3.6,0.02,10,0x9a9a92,14,-0.01,3,{cast:false});
+
+/* ---------- 壁・家具（当たり判定の OBST と同じ位置に置く） ---------- */
+const WALLC=0xf1e6d2, WALLIN=0xe4dccd;
 OBST.forEach(o=>{
   const [x1,z1,x2,z2,k]=o, w=x2-x1, d=z2-z1, cx=(x1+x2)/2, cz=(z1+z2)/2;
-  const H={wall:1.1,counter:0.95,grill:0.9,sink:0.9,water:1.0,register:1.0,desk:0.75,sofa:0.45,table:0.74,chair:0.45}[k];
-  const C={wall:0x5a5f6b,counter:0xb7bcc4,grill:0x3d4046,sink:0xa8b4bc,water:0x7fb4d9,register:0x2f3440,desk:0x7a6650,sofa:0x5b6f8a,table:0x8b6a4a,chair:0x6e5640}[k];
-  if(k==='table'){ box(w,0.06,d,C,cx,H,cz); box(0.12,H,0.12,0x4a3a2a,cx,H/2,cz); }
-  else box(w,H,d,C,cx,H/2,cz);
+  if(k==='wall'){ const outer = Math.abs(cz)>7.9||Math.abs(cx)>11.9; box(w,outer?1.25:1.05,d,outer?WALLC:WALLIN,cx,(outer?1.25:1.05)/2,cz,{ol:0.01}); if(outer) box(w+0.02,0.08,d+0.02,0x8a5a3c,cx,outer?1.25:1.05,cz,{cast:false}); }
+  else if(k==='counter'){ box(w,0.9,d,0xa7adb5,cx,0.45,cz,{ol:0.01}); box(w+0.08,0.06,d+0.12,0xdfe3e7,cx,0.93,cz); }
+  else if(k==='grill'){ box(w,0.86,d,0x7d848c,cx,0.43,cz,{ol:0.01}); box(w,0.04,d,0x2a2c30,cx,0.88,cz); }
+  else if(k==='sink'){ box(w,0.86,d,0xb5bec6,cx,0.43,cz,{ol:0.01}); const wt=box(w*0.75,0.02,d*0.6,0x6fb7e8,cx,0.87,cz,{cast:false}); wt.material=new THREE.MeshToonMaterial({color:0x7cc4f0,gradientMap:gradMap,emissive:0x1b4a6b}); cyl(0.03,0.03,0.35,0xc8ccd0,cx,1.05,z1+0.08,8); }
+  else if(k==='water'){ box(w,0.9,d,0x5e8fb8,cx,0.45,cz,{ol:0.01}); cyl(0.09,0.08,0.24,0xdff2ff,cx-0.25,1.02,cz); for(let i=0;i<3;i++) cyl(0.04,0.035,0.1,0xcfeaff,cx+0.05+i*0.11,0.95,cz); }
+  else if(k==='register'){ box(w,0.95,d,0x7a5a42,cx,0.475,cz,{ol:0.01}); box(0.4,0.22,0.36,0x30343c,cx,1.06,cz); box(0.04,0.22,0.3,0x6fd0ff,cx-0.21,1.12,cz,{cast:false}); }
+  else if(k==='desk'){ box(w,0.72,d,0x8a6a4c,cx,0.36,cz,{ol:0.01}); box(0.5,0.32,0.04,0x22262c,cx,0.95,z1+0.18); const sc=box(0.44,0.26,0.01,0x5fb6ff,cx,0.95,z1+0.205,{cast:false}); sc.material=new THREE.MeshBasicMaterial({color:0x8fd0ff}); box(0.4,0.02,0.14,0x3a3e46,cx,0.73,cz+0.1); }
+  else if(k==='sofa'){ box(w,0.42,d,0x5a77a8,cx,0.21,cz,{ol:0.01}); box(w,0.45,0.18,0x4d6893,cx,0.6,z1+0.09); }
+  else if(k==='table'){ box(w,0.06,d,0xc8a27a,cx,0.75,cz,{ol:0.008}); cyl(0.06,0.09,0.72,0x5a4636,cx,0.36,cz,8); }
+  else if(k==='chair'){ // ボックス席のソファ
+    const outer = cx > (TABLES.find(t=>Math.abs(t.z-cz)<0.1&&Math.abs(t.x-cx)<1.3)?.x ?? cx);
+    box(w,0.42,d,0xa8423a,cx,0.21,cz,{ol:0.01});
+    box(0.14,0.62,d,0x8e3530,cx+(outer?w/2-0.07:-w/2+0.07),0.62,cz,{ol:0.01});
+  }
 });
-const grillTops=GRILLS.map(g=>box(1.2,0.04,0.6,0x222222,g.x,0.93,g.z));
-const passPlates=[]; for(let i=0;i<8;i++){ const p=box(0.32,0.05,0.32,0xf3efe6,-0.4+i*0.9,0.99,-3.5); p.visible=false; passPlates.push(p); }
-const dirtyStack=box(0.5,0.3,0.5,0x9aa0a6,-6,1.05,-3.5); dirtyStack.visible=false;
-const tableDish=TABLES.map(t=>{ const p=box(0.5,0.05,0.8,0xe9e4da,t.x,0.79,t.z); p.visible=false; return p; });
+// 外の壁の窓（南側）・入口の扉と看板
+for(let x=-9;x<=9;x+=3.2){ const gl=box(2.4,0.5,0.06,0x9fd2ee,x,0.95,8.1,{cast:false}); gl.material=new THREE.MeshToonMaterial({color:0xbfe6ff,gradientMap:gradMap,transparent:true,opacity:0.75}); }
+box(0.1,2.1,0.1,0x8a5a3c,12.1,1.05,5.0); box(0.1,2.1,0.1,0x8a5a3c,12.1,1.05,7.0); box(0.1,0.12,2.1,0x8a5a3c,12.1,2.1,6.0);
+box(0.6,0.02,1.6,0x3a4a5a,12.6,0.01,6.0,{cast:false});
+const sign=(()=>{ const c=document.createElement('canvas'); c.width=512; c.height=128; const g=c.getContext('2d'); g.fillStyle='#c8382e'; g.fillRect(0,0,512,128); g.fillStyle='#fff'; g.font='bold 64px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('24h ファミリー亭',256,68); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })();
+{ const m=new THREE.Mesh(new THREE.PlaneGeometry(3.2,0.8),new THREE.MeshBasicMaterial({map:sign})); m.position.set(12.25,2.6,6.0); m.rotation.y=Math.PI/2; scene.add(m); box(0.12,2.0,0.12,0x666b72,12.5,1.0,8.6); }
+// 観葉植物
+[[-11.4,7.4],[11.4,7.4],[11.3,-2.8],[-0.6,7.4]].forEach(([x,z])=>{ cyl(0.22,0.17,0.4,0xb36b3c,x,0.2,z,12); const l=part(new THREE.SphereGeometry(0.38,12,10),0x4f9a4a,0.01); l.position.set(x,0.75,z); l.castShadow=true; scene.add(l); });
+// 床の文字（場所の名前）
 function floorText(text,x,z,size=0.9){
   const c=document.createElement('canvas'); c.width=256; c.height=64; const g=c.getContext('2d');
-  g.font='bold 34px sans-serif'; g.fillStyle='rgba(255,255,255,.55)'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,128,32);
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(size*4,size),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));
-  m.rotation.x=-Math.PI/2; m.position.set(x,0.02,z); scene.add(m);
+  g.font='bold 36px sans-serif'; g.fillStyle='rgba(60,40,20,.55)'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,128,32);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(size*4,size),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
+  m.rotation.x=-Math.PI/2; m.position.set(x,0.012,z); scene.add(m);
 }
-floorText('厨房',3,-5.4); floorText('洗い場',-6,-5.0,0.7); floorText('事務所',-10,-6.0,0.7); floorText('入口',11,7.4,0.6); floorText('レジ',11,1.2,0.6); floorText('お冷',-2.5,-2.2,0.5); floorText('デシャップ',3,-2.0,0.6); floorText('下げ台',-6,-2.1,0.5); floorText('休憩',-9.1,-4.0,0.5);
-const geoBody=new THREE.CylinderGeometry(0.2,0.24,0.85,10), geoHead=new THREE.SphereGeometry(0.17,12,10);
-const meshes=new Map();
-function personMesh(a){
+floorText('厨房',3,-5.2); floorText('洗い場',-6,-4.6,0.7); floorText('事務所',-10,-6.0,0.7); floorText('入口',10.6,7.4,0.6); floorText('レジ',10.6,1.0,0.6); floorText('お冷',-2.5,-2.0,0.5); floorText('料理の受け取り',3,-1.9,0.6); floorText('下げ台',-6,-1.9,0.5); floorText('休憩',-9.1,-3.9,0.5);
+
+/* ---------- 料理・皿 ---------- */
+const FOOD_COL={'ハンバーグ':0x7a4526,'パスタ':0xe8b04a,'からあげ定食':0xcf8a2e,'ドリア':0xead39a,'オムライス':0xf3d23c,'ステーキ':0x5a2f1c,'モーニング':0xf0c46a,'トースト':0xd9a35a};
+const GEO={ plate:new THREE.CylinderGeometry(0.15,0.12,0.025,16), food:new THREE.SphereGeometry(0.085,12,8), glass:new THREE.CylinderGeometry(0.035,0.03,0.11,10), pan:new THREE.CylinderGeometry(0.22,0.2,0.05,18), tray:new THREE.BoxGeometry(0.38,0.02,0.28) };
+const glassMat=new THREE.MeshToonMaterial({color:0xcfeaff,gradientMap:gradMap,transparent:true,opacity:0.8});
+function dishMesh(){
   const g=new THREE.Group();
-  const col = a.kind==='mgr'?0xf2f2f2 : a.kind==='staff'? SID[a.sid].col : a.col;
-  const body=new THREE.Mesh(geoBody,M(col)); body.position.y=0.5; g.add(body);
-  const head=new THREE.Mesh(geoHead,M(0xf0d2b4)); head.position.y=1.08; g.add(head);
-  if(a.kind!=='cust'){ const ap=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.5,0.05),M(a.kind==='mgr'?0x222831:0x2a2a2a)); ap.position.set(0,0.48,0.22); g.add(ap); }
-  if(a.kind==='mgr'){ const ring=new THREE.Mesh(new THREE.RingGeometry(0.38,0.5,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,side:THREE.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.y=0.03; g.add(ring); }
-  const carry=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.1,0.26),M(0xffffff)); carry.position.set(0,0.95,0.32); carry.visible=false; g.add(carry); g.userData.carry=carry;
-  scene.add(g); return g;
+  const p=new THREE.Mesh(GEO.plate,toon(0xffffff)); p.castShadow=true; g.add(p);
+  const f=new THREE.Mesh(GEO.food,new THREE.MeshToonMaterial({color:0x8a5a3a,gradientMap:gradMap})); f.scale.set(1,0.45,0.8); f.position.y=0.035; g.add(f);
+  g.userData.food=f; return g;
 }
-const CARRY_COL={water:0x9fd3ff, food:0xb5651d, dish:0xf3efe6, dishes:0x9aa0a6};
-let camMode='follow'; const camPos=new THREE.Vector3(0,30,12), camLook=new THREE.Vector3();
-function resize(){ const w=view.clientWidth, h=view.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+function setDish(g,name,state){ // state: 'full' | 'dirty'
+  const f=g.userData.food;
+  if(state==='dirty'){ f.material.color.setHex(0x9b8a76); f.scale.set(0.45,0.25,0.4); }
+  else { f.material.color.setHex(FOOD_COL[name]||0x8a5a3a); f.scale.set(1,0.45,0.8); }
+}
+// テーブルの上（お冷・料理・下げる皿）
+const tableProps=TABLES.map(t=>{
+  const glasses=[], plates=[];
+  SEATS.forEach((s,i)=>{
+    const sx=Math.sign(s[0]), sz=Math.sign(s[1]);
+    const gl=new THREE.Mesh(GEO.glass,glassMat); gl.position.set(t.x+sx*0.38,0.84,t.z+sz*0.32+0.18); gl.visible=false; scene.add(gl); glasses.push(gl);
+    const d=dishMesh(); d.position.set(t.x+sx*0.22,0.79,t.z+sz*0.36); d.visible=false; scene.add(d); plates.push(d);
+  });
+  return {glasses,plates};
+});
+// デシャップ台に並ぶ料理、きれいな皿・下げた皿の山
+const passDish=[]; for(let i=0;i<8;i++){ const d=dishMesh(); d.position.set(-0.4+i*0.9,0.975,-3.5); d.visible=false; scene.add(d); passDish.push(d); }
+function plateStack(x,y,z,col){ const g=new THREE.Group(); g.position.set(x,y,z); for(let i=0;i<12;i++){ const p=new THREE.Mesh(GEO.plate,toon(col)); p.position.y=i*0.03; p.castShadow=true; g.add(p); } scene.add(g); return g; }
+const cleanStack=plateStack(6.55,0.975,-3.5,0xffffff);
+const dirtyStack=plateStack(-6.0,0.975,-3.5,0xd8d2c6); const dirtyStack2=plateStack(-5.5,0.88,-7.9,0xd8d2c6);
+function showStack(g,n){ g.children.forEach((p,i)=>p.visible=i<n); g.visible=n>0; }
+// 鉄板：フライパンと火と料理
+const grillVis=GRILLS.map(G=>{
+  const pan=new THREE.Mesh(GEO.pan,toon(0x26282c)); pan.position.set(G.x,0.93,-7.6); pan.castShadow=true; scene.add(pan);
+  const fire=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.035,6,18),new THREE.MeshBasicMaterial({color:0xff7a1a})); fire.rotation.x=Math.PI/2; fire.position.set(G.x,0.9,-7.6); fire.visible=false; scene.add(fire);
+  const food=new THREE.Mesh(GEO.food,new THREE.MeshToonMaterial({color:0xc98a7a,gradientMap:gradMap})); food.scale.set(1.4,0.5,1.1); food.position.set(G.x,0.98,-7.6); food.visible=false; scene.add(food);
+  const puff=new THREE.Mesh(new THREE.SphereGeometry(0.12,10,8),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.5,depthWrite:false})); puff.position.set(G.x,1.3,-7.6); puff.visible=false; scene.add(puff);
+  // 換気フード
+  box(1.3,0.22,0.7,0xb9c0c7,G.x,2.25,-7.65,{cast:false});
+  return {pan,fire,food,puff};
+});
+
+/* ---------- 人 ---------- */
+// 顔はキャンバスに描いて、頭の正面に貼る（目・まゆ・口・ほっぺ）
+const faceCache=new Map();
+function faceTex(kind){
+  if(faceCache.has(kind)) return faceCache.get(kind);
+  const c=document.createElement('canvas'); c.width=256; c.height=160; const g=c.getContext('2d');
+  const tired=kind==='tired'||kind==='dead', dead=kind==='dead', old=kind==='old', angry=kind==='angry';
+  g.lineCap='round';
+  // ほっぺ
+  g.fillStyle=tired?'rgba(150,120,160,.0)':'rgba(247,150,130,.55)';
+  g.beginPath(); g.ellipse(62,104,20,11,0,0,7); g.fill(); g.beginPath(); g.ellipse(194,104,20,11,0,0,7); g.fill();
+  // 目
+  g.fillStyle='#2b2018';
+  if(dead){ g.strokeStyle='#2b2018'; g.lineWidth=7; [[88,78],[168,78]].forEach(([x,y])=>{ g.beginPath(); g.moveTo(x-14,y); g.lineTo(x+14,y+4); g.stroke(); }); }
+  else { [[88,80],[168,80]].forEach(([x,y])=>{ g.beginPath(); g.ellipse(x,y,9,old?6:13,0,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(x+3,y-5,3.2,0,7); g.fill(); g.fillStyle='#2b2018'; }); }
+  // くま
+  if(tired){ g.strokeStyle='rgba(90,70,110,.75)'; g.lineWidth=5; [[88,100],[168,100]].forEach(([x,y])=>{ g.beginPath(); g.arc(x,y-14,16,0.35*Math.PI,0.65*Math.PI); g.stroke(); }); }
+  // まゆ
+  g.strokeStyle='#3a2a1e'; g.lineWidth=6;
+  const by=angry?52:tired?56:50;
+  g.beginPath(); g.moveTo(72,by+(angry?-6:tired?-6:0)); g.lineTo(100,by+(angry?6:tired?4:-3)); g.stroke();
+  g.beginPath(); g.moveTo(184,by+(angry?-6:tired?-6:0)); g.lineTo(156,by+(angry?6:tired?4:-3)); g.stroke();
+  // 口
+  g.strokeStyle='#8a3a2a'; g.lineWidth=6; g.beginPath();
+  if(angry||tired){ g.arc(128,138,18,1.2*Math.PI,1.8*Math.PI); } else { g.arc(128,108,18,0.2*Math.PI,0.8*Math.PI); }
+  g.stroke();
+  if(tired && !dead){ g.fillStyle='rgba(120,190,255,.9)'; g.beginPath(); g.moveTo(214,40); g.quadraticCurveTo(228,62,214,68); g.quadraticCurveTo(200,62,214,40); g.fill(); } // 汗
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; faceCache.set(kind,t); return t;
+}
+const PG={
+  torso:new THREE.CapsuleGeometry(0.2,0.3,4,12), pelvis:new THREE.CylinderGeometry(0.2,0.19,0.16,12),
+  head:new THREE.SphereGeometry(0.25,20,16), face:new THREE.SphereGeometry(0.2515,20,12,Math.PI/2-0.78,1.56,Math.PI*0.36,Math.PI*0.44),
+  hairTop:new THREE.SphereGeometry(0.258,20,10,0,Math.PI*2,0,Math.PI*0.34),
+  hairBackS:new THREE.SphereGeometry(0.256,18,10,Math.PI/2+0.95,Math.PI*2-1.9,Math.PI*0.2,Math.PI*0.36),
+  hairBackL:new THREE.SphereGeometry(0.262,18,12,Math.PI/2+0.9,Math.PI*2-1.8,Math.PI*0.2,Math.PI*0.6),
+  armU:new THREE.CapsuleGeometry(0.065,0.2,3,8), armL:new THREE.CapsuleGeometry(0.06,0.17,3,8), hand:new THREE.SphereGeometry(0.06,10,8),
+  legU:new THREE.CapsuleGeometry(0.085,0.26,3,8), legL:new THREE.CapsuleGeometry(0.078,0.22,3,8), shoe:new THREE.CapsuleGeometry(0.065,0.1,3,8),
+  apron:new THREE.BoxGeometry(0.38,0.5,0.02), bib:new THREE.BoxGeometry(0.24,0.2,0.02), tie:new THREE.BoxGeometry(0.05,0.24,0.015),
+  cookHat:new THREE.CylinderGeometry(0.2,0.2,0.24,16), cookPuff:new THREE.SphereGeometry(0.24,16,10),
+  bandana:new THREE.SphereGeometry(0.262,18,10,0,Math.PI*2,0,Math.PI*0.36), blob:new THREE.CircleGeometry(0.32,20), dot:new THREE.CircleGeometry(0.32,12),
+};
+const blobMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.2,depthWrite:false});
+const SKIN=0xfcc89c;
+const FEMALE=new Set(['tanaka','suzuki','sato','nakamura','yoshida','matsumoto','inoue','hayashi']);
+function limbG(geo,len,col,parent,ol=0){ const g=new THREE.Group(); const m=part(geo,col,ol); m.position.y=-len/2; m.castShadow=true; g.add(m); parent.add(g); return g; }
+function makePerson(o){
+  const root=new THREE.Group(); root.scale.setScalar(o.scale||1);
+  const HIP_Y=0.74;
+  const hips=new THREE.Group(); hips.position.y=HIP_Y; root.add(hips);
+  const torso=new THREE.Group(); hips.add(torso);
+  const body=part(PG.torso,o.top,0.016); body.scale.set(1.05,1,0.78); body.position.y=0.3; body.castShadow=true; torso.add(body);
+  const pel=part(PG.pelvis,o.bottom); pel.scale.set(1.05,1,0.8); pel.position.y=0.04; torso.add(pel);
+  if(o.apron){ const a=part(PG.apron,o.apron); a.position.set(0,-0.02,0.165); torso.add(a); if(o.bib){ const b=part(PG.bib,o.apron); b.position.set(0,0.36,0.16); torso.add(b); } }
+  if(o.tie){ const t=part(PG.tie,o.tie); t.position.set(0,0.4,0.162); torso.add(t); }
+  if(o.badge){ const b=part(new THREE.BoxGeometry(0.08,0.04,0.012),0xf5d76e); b.position.set(-0.09,0.44,0.158); torso.add(b); }
+  const neck=new THREE.Group(); neck.position.y=0.62; torso.add(neck);
+  const head=new THREE.Group(); head.position.y=0.23; neck.add(head);
+  const skull=part(PG.head,SKIN,0.013); skull.scale.set(1.1,0.98,0.98); skull.castShadow=true; head.add(skull);
+  const face=new THREE.Mesh(PG.face,new THREE.MeshToonMaterial({map:faceTex(o.face||'normal'),gradientMap:gradMap,transparent:true,depthWrite:false}));
+  face.scale.copy(skull.scale); face.renderOrder=2; head.add(face);
+  const hm=new THREE.MeshToonMaterial({color:o.hair,gradientMap:gradMap,side:THREE.DoubleSide});
+  if(o.hat!=='cook'){ const ht=new THREE.Mesh(PG.hairTop,hm); ht.scale.copy(skull.scale); head.add(ht); }
+  const hb=new THREE.Mesh(o.long?PG.hairBackL:PG.hairBackS,hm); hb.scale.copy(skull.scale); head.add(hb);
+  if(o.hat==='cook'){ const h=part(PG.cookHat,0xffffff,0.01); h.position.y=0.25; head.add(h); const p=part(PG.cookPuff,0xffffff,0.01); p.scale.set(1,0.55,1); p.position.y=0.4; head.add(p); }
+  if(o.hat==='bandana'){ const b=new THREE.Mesh(PG.bandana,toon(o.hatCol||0x3c5a8a)); b.scale.copy(skull.scale).multiplyScalar(1.01); head.add(b); }
+  const arms=[]; for(const sx of [-1,1]){
+    const sh=new THREE.Group(); sh.position.set(sx*0.25,0.53,0); torso.add(sh);
+    const up=limbG(PG.armU,0.2,o.sleeve||o.top,sh);
+    const el=new THREE.Group(); el.position.y=-0.26; up.add(el);
+    limbG(PG.armL,0.17,o.sleeveL||o.sleeve||o.top,el);
+    const hand=part(PG.hand,SKIN); hand.scale.set(0.9,1.15,0.6); hand.position.y=-0.25; el.add(hand);
+    arms.push({sh,el,sx});
+  }
+  const legs=[]; for(const sx of [-1,1]){
+    const hip=new THREE.Group(); hip.position.set(sx*0.1,0.02,0); hips.add(hip);
+    const th=limbG(PG.legU,0.26,o.bottom,hip);
+    const kn=new THREE.Group(); kn.position.y=-0.34; th.add(kn);
+    limbG(PG.legL,0.22,o.bottom,kn);
+    const an=new THREE.Group(); an.position.y=-0.3; kn.add(an);
+    const shoe=part(PG.shoe,o.shoe||0x2a2a30); shoe.rotation.x=Math.PI/2; shoe.scale.set(1.15,1,0.75); shoe.position.set(0,-0.055,0.04); an.add(shoe);
+    legs.push({hip,kn,an,sx});
+  }
+  const blob=new THREE.Mesh(PG.blob,blobMat); blob.rotation.x=-Math.PI/2; blob.position.y=0.012; root.add(blob);
+  const hold=new THREE.Group(); hold.position.set(0,0.3,0.34); torso.add(hold);   // 持っている物を置く所
+  const A={ph:0,idle:Math.random()*10,work:0,sit:0,bow:0,carry:0,eat:0,look:0};
+  const L=(a,b,t)=>a+(b-a)*t;
+  function update(dt,st){
+    const speed=Math.min(st.speed,5);
+    const walk=Math.min(1,speed/1.0), run=Math.max(0,Math.min(1,(speed-2)/2));
+    A.ph+=dt*speed*Math.PI*2/L(1.1,1.9,run); A.idle+=dt;
+    const k=1-Math.exp(-dt*8);
+    A.work=L(A.work,st.work?1:0,k); A.sit=L(A.sit,st.sit?1:0,k); A.bow=L(A.bow,st.bow?1:0,k); A.carry=L(A.carry,st.carry?1:0,k); A.eat=L(A.eat,st.eat?1:0,k);
+    const ph=A.ph;
+    hips.position.y=HIP_Y+walk*L(0.025,0.06,run)*Math.abs(Math.sin(ph))+(1-walk)*0.006*Math.sin(A.idle*2.2)-run*0.03;
+    torso.rotation.x=run*0.22+walk*0.04; torso.rotation.y=walk*Math.sin(ph)*L(0.08,0.16,run)*(1-A.carry*0.8);
+    neck.rotation.x=-torso.rotation.x*0.6; neck.rotation.y=-torso.rotation.y*0.7;
+    for(const l of legs){ const p=ph+(l.sx<0?0:Math.PI); const sw=Math.sin(p)*walk*L(0.45,0.8,run);
+      l.hip.rotation.x=-sw; l.kn.rotation.x=walk*L(0.12,1.1,run)*Math.max(0,Math.cos(p))+run*0.15; l.an.rotation.x=-l.kn.rotation.x*0.35; }
+    for(const a of arms){ const p=ph+(a.sx<0?0:Math.PI);
+      a.sh.rotation.x=Math.sin(p)*walk*L(0.5,0.9,run); a.sh.rotation.z=a.sx*L(0.08,0.18,run); a.el.rotation.x=-L(0.12,1.3,run)*walk-0.08; }
+    const wk=A.work;
+    if(wk>0.001){ torso.rotation.x=L(torso.rotation.x,0.2,wk); neck.rotation.x=L(neck.rotation.x,0.35,wk);
+      for(const a of arms){ const t=A.idle*(a.sx<0?5.3:4.1), j=Math.sin(t)*0.14+Math.sin(t*2.7)*0.06;
+        a.sh.rotation.x=L(a.sh.rotation.x,-1.0+j,wk); a.sh.rotation.z=L(a.sh.rotation.z,-a.sx*0.25,wk); a.el.rotation.x=L(a.el.rotation.x,-0.6-j*0.8,wk); } }
+    const cw=A.carry;
+    if(cw>0.001) for(const a of arms){ a.sh.rotation.x=L(a.sh.rotation.x,-0.7,cw); a.sh.rotation.z=L(a.sh.rotation.z,-a.sx*0.12,cw); a.el.rotation.x=L(a.el.rotation.x,-1.0,cw); }
+    const bw=A.bow;
+    if(bw>0.001){ const pulse=0.75+0.15*Math.sin(A.idle*2.5); torso.rotation.x=L(torso.rotation.x,pulse,bw); neck.rotation.x=L(neck.rotation.x,0.1,bw);
+      for(const a of arms){ a.sh.rotation.x=L(a.sh.rotation.x,-0.25,bw); a.sh.rotation.z=L(a.sh.rotation.z,-a.sx*0.05,bw); a.el.rotation.x=L(a.el.rotation.x,-0.1,bw); } }
+    const sw=A.sit;
+    if(sw>0.001){
+      hips.position.y=L(hips.position.y,0.5,sw); torso.rotation.x=L(torso.rotation.x,st.slump?0.35:-0.04,sw);
+      for(const l of legs){ l.hip.rotation.x=L(l.hip.rotation.x,-1.5,sw); l.kn.rotation.x=L(l.kn.rotation.x,1.45,sw); l.an.rotation.x=L(l.an.rotation.x,0,sw); }
+      for(const a of arms){ const eatArm=a.sx>0?A.eat:0, lift=Math.max(0,Math.sin(A.idle*2.4));
+        a.sh.rotation.x=L(a.sh.rotation.x,st.slump?-0.1:-0.75-eatArm*0.55*lift,sw); a.sh.rotation.z=L(a.sh.rotation.z,-a.sx*0.1,sw); a.el.rotation.x=L(a.el.rotation.x,st.slump?-0.1:-0.7-eatArm*0.9*lift,sw); }
+    }
+    // 止まっているときは、たまにキョロキョロ
+    const lt=walk<0.1&&wk<0.1&&bw<0.1?Math.sin(A.idle*0.5)*Math.max(0,Math.sin(A.idle*0.23))*0.5:0;
+    A.look=L(A.look,lt,1-Math.exp(-dt*3)); neck.rotation.y+=A.look;
+  }
+  function setFace(kind){ if(face.userData.k===kind) return; face.userData.k=kind; face.material.map=faceTex(kind); face.material.needsUpdate=true; }
+  return {root,update,hold,setFace,blob};
+}
+function outfitFor(a){
+  if(a.kind==='mgr') return {top:0xffffff,bottom:0x2a2d36,tie:0xc8382e,badge:true,hair:0x2b2018,shoe:0x1e1e22,face:'normal'};
+  if(a.kind==='staff'){
+    const s=SID[a.sid], f=FEMALE.has(a.sid), old=s.age>=55;
+    const hair= old?0x9a9590 : f?[0x4a3324,0x6a4a30,0x2b2018][s.age%3]:[0x2b2018,0x3a2a1e][s.age%2];
+    const base={hair,long:f,shoe:0x2a2a30};
+    if(a.area==='kitchen') return {...base,top:0xf7f7f7,sleeve:0xf7f7f7,bottom:0x2e3138,hat:'cook',long:false,face:old?'old':'normal'};
+    if(a.area==='wash') return {...base,top:0x8d949e,bottom:0x3b4250,apron:0x2f4d7a,bib:true,hat:'bandana',hatCol:0x2f4d7a,face:old?'old':'normal'};
+    return {...base,top:0xffffff,bottom:0x2b2b30,apron:0x8a2c2c,bib:true,face:old?'old':'normal'};
+  }
+  const h=[...a.id].reduce((s,c)=>s*31+c.charCodeAt(0)|0,7)>>>0;
+  const tops=[0x6f8fb8,0xc9a26b,0x7aa36f,0xb86f7a,0x8a8f99,0xe0d6c3,0x5c6b7f,0xd9905f,0x9a7ab8,0x3f5f4a];
+  const bottoms=[0x2f3a4f,0x4a4a4f,0x6b5a46,0x2b2b30,0x55657a];
+  const hairs=[0x2b2018,0x3a2a1e,0x5a4030,0x9a9590,0x1e1a16];
+  const f=h%2===0;
+  return {top:tops[h%tops.length],bottom:bottoms[(h>>3)%bottoms.length],hair:hairs[(h>>5)%hairs.length],long:f&&(h>>7)%3>0,shoe:[0x2a2a30,0x6b4a30,0xe8e8e8][(h>>9)%3],scale:a.kid?0.72:(f?0.95:1.0),face:(h>>4)%5===0?'old':'normal'};
+}
+// 持っている物
+function carryMesh(c){
+  const g=new THREE.Group();
+  if(c.type==='water'){ const t=new THREE.Mesh(GEO.tray,toon(0x6b4a30)); g.add(t); for(let i=0;i<3;i++){ const gl=new THREE.Mesh(GEO.glass,glassMat); gl.position.set(-0.1+i*0.1,0.065,0); g.add(gl); } }
+  else if(c.type==='dish'){ const d=dishMesh(); setDish(d,c.name,'full'); g.add(d); }
+  else if(c.type==='food'){ const p=new THREE.Mesh(GEO.pan,toon(0x26282c)); p.scale.setScalar(0.75); g.add(p); const f=new THREE.Mesh(GEO.food,toon(FOOD_COL[c.name]||0x8a5a3a)); f.scale.set(1.1,0.45,0.9); f.position.y=0.04; g.add(f); }
+  else if(c.type==='dishes'){ for(let i=0;i<Math.min(5,c.n||2);i++){ const p=new THREE.Mesh(GEO.plate,toon(0xd8d2c6)); p.position.y=i*0.03; g.add(p); } }
+  return g;
+}
+const views=new Map();   // agent.id → 見た目
+function dotFor(a){ const col=a.kind==='mgr'?0xff3b1f:a.kind==='staff'?new THREE.Color(SID[a.sid].col).getHex():0x9aa0a8;
+  const d=new THREE.Mesh(PG.dot,new THREE.MeshBasicMaterial({color:col})); d.rotation.x=-Math.PI/2; d.position.y=0.05; d.scale.setScalar(a.kind==='mgr'?1.9:a.kind==='staff'?1.15:0.8); d.layers.set(2); scene.add(d); return d; }
+function makeView(a){
+  const p=makePerson(outfitFor(a)); scene.add(p.root);
+  return {p, area:a.area, x:a.x, z:a.z, yaw:a.face||0, ck:'', dot:dotFor(a)};
+}
+function dropView(v){ scene.remove(v.p.root); scene.remove(v.dot); }
+const angDiff=(a,b)=>{ let d=b-a; while(d>Math.PI) d-=Math.PI*2; while(d<-Math.PI) d+=Math.PI*2; return d; };
+// 仕事のときに向く所
+function objPoint(j){
+  switch(j.kind){
+    case 'waterGive': case 'order': case 'serve': case 'bus': case 'apologize': { const t=TABLES[j.ref-1]; return {x:t.x,z:t.z}; }
+    case 'cookStart': case 'cookTake': return {x:GRILLS[j.ref].x,z:-7.6};
+    case 'plate': return {x:3,z:-3.5}; case 'serveTake': return {x:3,z:-3.5};
+    case 'waterTake': return {x:-2.5,z:-3.2};
+    case 'drop': return j.ref==='sink'?{x:-6,z:-7.6}:{x:-6,z:-3.5};
+    case 'wash': return {x:-6,z:-7.6};
+    case 'pay': return {x:10,z:2.5};
+    case 'seat': return {x:11,z:6.3};
+    case 'office': return {x:-11,z:-7.7};
+  }
+  return null;
+}
+
+/* ---------- 目印：黄色い輪・矢印・道しるべ ---------- */
+const ringGeo=new THREE.RingGeometry(0.36,0.5,32);
+const rings=[]; function ringAt(i){ if(!rings[i]){ const m=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0xffd400,transparent:true,opacity:0.85,depthWrite:false,side:THREE.DoubleSide})); m.rotation.x=-Math.PI/2; m.renderOrder=5; scene.add(m); rings[i]=m; } return rings[i]; }
+const arrow=(()=>{ const g=new THREE.Group(); const c=part(new THREE.ConeGeometry(0.2,0.38,16),0xffd400,0.02); c.rotation.x=Math.PI; g.add(c); g.layers.set(1); c.layers.set(1); c.children.forEach(o=>o.layers.set(1)); g.visible=false; scene.add(g); return g; })();
+const mgrRingPip=(()=>{ const m=new THREE.Mesh(new THREE.RingGeometry(0.75,1.05,32),new THREE.MeshBasicMaterial({color:0xff3b1f,side:THREE.DoubleSide})); m.rotation.x=-Math.PI/2; m.position.y=0.06; m.layers.set(2); scene.add(m); return m; })();
+const mgrRing=(()=>{ const m=new THREE.Mesh(new THREE.RingGeometry(0.34,0.42,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.6,depthWrite:false,side:THREE.DoubleSide})); m.rotation.x=-Math.PI/2; m.position.y=0.015; scene.add(m); return m; })();
+const trail=new THREE.InstancedMesh(new THREE.CircleGeometry(0.07,10),new THREE.MeshBasicMaterial({color:0xffd400,transparent:true,opacity:0.8,depthWrite:false}),120);
+trail.count=0; trail.renderOrder=4; trail.frustumCulled=false; scene.add(trail);
+const tmpM=new THREE.Matrix4(), tmpQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0)), one=new THREE.Vector3(1,1,1);
+let trailT=0, trailKey='';
+function drawTrail(m,goal){
+  if(!goal){ trail.count=0; trailKey=''; return; }
+  const key=goal.x.toFixed(1)+goal.z.toFixed(1)+Math.round(m.x*2)+Math.round(m.z*2);
+  if(key===trailKey) return; trailKey=key;
+  const path=[{x:m.x,z:m.z},...findPath(m.x,m.z,goal.x,goal.z),{x:goal.x,z:goal.z}];
+  let n=0, carry=0.35;
+  for(let i=1;i<path.length && n<120;i++){
+    const a=path[i-1], b=path[i], d=Math.hypot(b.x-a.x,b.z-a.z);
+    let s=carry; while(s<d && n<120){ const t=s/d; tmpM.compose(new THREE.Vector3(a.x+(b.x-a.x)*t,0.02,a.z+(b.z-a.z)*t),tmpQ,one); trail.setMatrixAt(n++,tmpM); s+=0.4; }
+    carry=s-d;
+  }
+  if(Math.hypot(goal.x-m.x,goal.z-m.z)<1.3) n=0;
+  trail.count=n; trail.instanceMatrix.needsUpdate=true;
+}
+// いま、どこへ行けばいいか（持っている物の行き先 → 呼ばれている卓 → 事務作業）
+function guideGoal(m){
+  const J=jobsAt(m).filter(j=>jobValid(m,j));
+  const c=m.carry;
+  const first=(kind,f)=>{ const L=J.filter(j=>j.kind===kind&&(!f||f(j))); L.sort((a,b)=>Math.hypot(m.x-a.at.x,m.z-a.at.z)-Math.hypot(m.x-b.at.x,m.z-b.at.z)); return L[0]; };
+  let j=null, why='';
+  if(c){
+    if(c.type==='dish'){ j=first('serve'); why=`${c.table}番卓へ運ぶ`; }
+    else if(c.type==='water'){ j=first('waterGive'); why=j?'お冷がまだの卓へ':'お冷を待っている卓がない'; }
+    else if(c.type==='food'){ j=first('plate'); why=W.clean>0?'料理の受け取り台で盛り付ける':'きれいな皿がない！洗い場へ'; }
+    else if(c.type==='dishes'){ j=first('drop',x=>x.ref==='ret')||first('drop'); why='下げ台へ置く'; }
+  }
+  if(!j){ const a=first('apologize'); if(a){ j=a; why=`${a.ref}番卓のお客様が呼んでいる！`; } }
+  if(!j && !c && S.office>0 && S.t<11*60){ j=first('office'); why=`事務所で事務作業（あと${Math.ceil(S.office)}分）`; }
+  // 店が詰まっている所
+  if(!j && !c && waitingGroups().length>=2){ j=first('seat'); if(j) why=`入口で${waitingGroups().length}組が待っている。ご案内`; }
+  if(!j && !c && regGroups().length>=2){ j=first('pay'); if(j) why=`レジに${regGroups().length}組。お会計`; }
+  if(!j && !c && W.pass.length>=3){ j=first('serveTake'); if(j) why=`料理が${W.pass.length}皿たまっている。運ぶ`; }
+  if(!j && !c && W.clean<6 && W.dirty>0){ j=first('wash'); if(j) why='きれいな皿が足りない。洗い場で皿を洗う'; }
+  if(!j && !c && S.office>0){ j=first('office'); why=`手が空いたら事務作業（あと${Math.ceil(S.office)}分）`; }
+  return j?{j,why}:null;
+}
+
+/* ---------- カメラ（ドラッグで回す・ピンチやホイールで寄る） ---------- */
+const cam={yaw:0,pitch:1.0,dist:11.5,mode:'follow',tx:0,tz:0};
+let camPos=new THREE.Vector3(0,12,10), camLook=new THREE.Vector3();
+function resize(){ const w=view.clientWidth, h=view.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w<h?55:45; camera.updateProjectionMatrix();
+  $('toasts').style.top=(view.offsetTop+h+4)+'px'; }   // 通知は3Dの下（字幕と重ならないように）
 window.addEventListener('resize',resize);
+const ptrs=new Map(); let pinch0=0;
+const cv=renderer.domElement; cv.style.touchAction='none';
+cv.addEventListener('pointerdown',e=>{ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); cv.setPointerCapture(e.pointerId); if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch0=Math.hypot(a.x-b.x,a.y-b.y); } });
+cv.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId); if(!p) return;
+  if(ptrs.size===1){ cam.yaw-=(e.clientX-p.x)*0.008; cam.pitch=Math.min(1.35,Math.max(0.45,cam.pitch+(e.clientY-p.y)*0.006)); }
+  p.x=e.clientX; p.y=e.clientY;
+  if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(pinch0>0){ cam.dist=Math.min(18,Math.max(4,cam.dist*pinch0/d)); } pinch0=d; }
+});
+const ptrEnd=e=>{ ptrs.delete(e.pointerId); pinch0=0; };
+cv.addEventListener('pointerup',ptrEnd); cv.addEventListener('pointercancel',ptrEnd);
+cv.addEventListener('wheel',e=>{ cam.dist=Math.min(18,Math.max(4,cam.dist*Math.exp(e.deltaY*0.001))); e.preventDefault(); },{passive:false});
+
+/* ---------- 昼と夜（外の色） ---------- */
+const SKY=[[0,0x101828],[5,0x1c2740],[6.5,0xf0b88a],[8,0xa9d2ee],[16.5,0xa9d2ee],[18,0xe9965f],[19.3,0x2a3150],[24,0x101828]];
+const tmpC=new THREE.Color(), tmpC2=new THREE.Color();
+function skyAt(h){ for(let i=1;i<SKY.length;i++) if(h<=SKY[i][0]){ const [h0,c0]=SKY[i-1], [h1,c1]=SKY[i]; return tmpC.setHex(c0).lerp(tmpC2.setHex(c1),(h-h0)/(h1-h0)); } return tmpC.setHex(SKY[0][1]); }
+scene.background=new THREE.Color(0xa9d2ee);
+
+/* ---------- 名札・吹き出し（3Dの上に重ねる文字） ---------- */
 const labelPool=[]; let labelN=0; const tmpV=new THREE.Vector3();
 function label(text,x,y,z,cls=''){
   tmpV.set(x,y,z).project(camera);
@@ -1306,32 +1632,131 @@ function label(text,x,y,z,cls=''){
   if(el._c!==cls){ el.className='lb '+cls; el._c=cls; }
   el.style.display='block'; el.style.left=sx+'px'; el.style.top=sy+'px';
 }
+
+/* ---------- 毎フレーム ---------- */
+let lastR=0, capSig='';
 function render3D(){
-  if(!W){ for(const [id,g] of meshes){ scene.remove(g); meshes.delete(id); } labelPool.forEach(e=>e.style.display='none'); renderer.render(scene,camera); return; }
+  const now=performance.now(), dt=Math.min(0.1,(now-lastR)/1000||0.016); lastR=now;
+  const tt=now/1000;
+  if(!W){
+    for(const [id,v] of views){ dropView(v); views.delete(id); }
+    labelPool.forEach(e=>e.style.display='none'); rings.forEach(r=>r.visible=false); arrow.visible=false; trail.count=0;
+    $('nowCap').hidden=true; $('pip').hidden=true;
+    cam.tx=0; cam.tz=0; camera.position.set(14,16,18); camera.lookAt(0,0,0); renderer.render(scene,camera); return;
+  }
+  scene.background.copy(skyAt(S.t/60%24));
+  const night=S.t/60<6||S.t/60>19; hemi.intensity=night?1.25:1.5; sun.intensity=night?0.7:1.6;
+  // 人
   const alive=new Set();
-  W.agents.forEach(a=>{
+  for(const a of W.agents){
     alive.add(a.id);
-    let g=meshes.get(a.id); if(!g){ g=personMesh(a); meshes.set(a.id,g); }
-    g.position.set(a.x, a.sit?-0.22:0, a.z);
-    if(a.kind==='cust' && a.sit){ const t=TABLES.find(t=>Math.abs(t.x-a.x)<1.3&&Math.abs(t.z-a.z)<1); if(t) g.rotation.y=t.x>a.x?Math.PI/2:-Math.PI/2; }
-    else g.rotation.y=a.face||0;
-    const c=g.userData.carry; c.visible=!!a.carry; if(a.carry) c.material.color.setHex(CARRY_COL[a.carry.type]);
-  });
-  for(const [id,g] of meshes) if(!alive.has(id)){ scene.remove(g); meshes.delete(id); }
+    let v=views.get(a.id);
+    if(v && a.kind==='staff' && v.area!==a.area){ dropView(v); v=null; }   // 持ち場が変わったら服を着替える
+    if(!v){ v=makeView(a); views.set(a.id,v); v.x=a.x; v.z=a.z; }
+    let tx=a.x, tz=a.z, yaw=a.face||0, sit=false, slump=false;
+    const act=a.act&&a.act.job.kind;
+    if(a.kind==='cust' && a.sit){ sit=true; const t=TABLES.find(t=>Math.abs(t.x-a.x)<1.3&&Math.abs(t.z-a.z)<1); if(t) yaw=t.x>a.x?Math.PI/2:-Math.PI/2; }
+    if(act==='rest'){ sit=true; slump=S.hp<35; tx=-9.1; tz=-5.05; yaw=0; }
+    else if(a.act){ const o=objPoint(a.act.job); if(o) yaw=Math.atan2(o.x-a.x,o.z-a.z); }
+    else if(a.kind==='cust' && !a.sit && !a.path.length){ const g=grp(a.g); if(g&&g.state==='waiting') yaw=Math.PI/2*-1; if(g&&g.state==='atReg') yaw=-Math.PI/2; }
+    const moved=Math.hypot(tx-v.x,tz-v.z);
+    const speed = sit||moved>3 ? 0 : moved/Math.max(dt,1e-3);
+    v.x=tx; v.z=tz;
+    v.yaw+=angDiff(v.yaw,yaw)*Math.min(1,dt*12);
+    v.p.root.position.set(v.x,0,v.z); v.p.root.rotation.y=v.yaw;
+    v.dot.position.set(v.x,0.05,v.z);
+    const g=a.kind==='cust'?grp(a.g):null;
+    v.p.update(dt,{speed: 0.45*(a.kind==='mgr'?(a.moving?speed:0) : S.speed===0?0:speed/Math.max(1,S.speed)),   // 時間を縮めている分、足の運びはゆっくり見せる
+      work: !!a.act && act!=='apologize' && act!=='rest', bow: act==='apologize', sit, slump, carry: !!a.carry, eat: !!g && g.state==='eating'});
+    // 顔：店長は疲れが顔に出る。待たされたお客は怒る
+    if(a.kind==='mgr') v.p.setFace(S.hp<15||S.mental<15?'dead':S.hp<40||S.mental<35?'tired':'normal');
+    else if(g) v.p.setFace(g.angry||(g.table&&T(g.table)&&T(g.table).callout)?'angry':outfitFor(a).face);
+    const ck=a.carry?a.carry.type+(a.carry.name||'')+(a.carry.n||''):'';
+    if(ck!==v.ck){ v.ck=ck; v.p.hold.clear(); if(a.carry) v.p.hold.add(carryMesh(a.carry)); }
+  }
+  for(const [id,v] of views) if(!alive.has(id)){ dropView(v); views.delete(id); }
+  // 物
   W.grills.forEach((g,i)=>{
-    const top=grillTops[i].material;
-    top.color.setHex(!g.tk?0x222222 : W.tgs<g.done?0xc96a1d : W.tgs<g.done+BURN?0x37b36b : 0x111111);
+    const gv=grillVis[i]; gv.fire.visible=!!g.tk; gv.food.visible=!!g.tk; gv.puff.visible=false;
+    if(!g.tk) return; const k=tk(g.tk);
+    const fc=FOOD_COL[k?.name]||0x8a5a3a;
+    if(W.tgs<g.done){ const p=(W.tgs-g.start)/(g.done-g.start); gv.food.material.color.setHex(0xd49a8a).lerp(tmpC2.setHex(fc),p); gv.fire.scale.setScalar(1+0.08*Math.sin(tt*20)); }
+    else if(W.tgs<g.done+BURN){ gv.food.material.color.setHex(fc); gv.puff.visible=true; gv.puff.material.color.setHex(0xffffff); gv.puff.position.y=1.15+((tt*0.6)%1)*0.5; gv.puff.material.opacity=0.55*(1-((tt*0.6)%1)); }
+    else { gv.food.material.color.setHex(0x1a1410); gv.puff.visible=true; gv.puff.material.color.setHex(0x444444); gv.puff.position.y=1.15+((tt*0.8)%1)*0.7; gv.puff.material.opacity=0.8*(1-((tt*0.8)%1)); gv.puff.scale.setScalar(1.6); }
   });
-  passPlates.forEach((p,i)=>p.visible=i<W.pass.length);
-  dirtyStack.visible=W.dirty>0; dirtyStack.scale.y=Math.min(3,0.3+W.dirty/8);
-  W.tables.forEach((t,i)=>{ const g=grp(t.group); tableDish[i].visible = t.state==='dirty' || (g && g.served>0); });
+  passDish.forEach((d,i)=>{ const id=W.pass[i]; d.visible=id!==undefined; if(id!==undefined) setDish(d,tk(id)?.name,'full'); });
+  showStack(cleanStack,Math.min(12,Math.ceil(W.clean/2.5)));
+  showStack(dirtyStack,Math.min(12,Math.ceil(W.dirty/2))); showStack(dirtyStack2,Math.min(12,Math.max(0,Math.ceil((W.dirty-24)/2))));
+  W.tables.forEach((t,i)=>{
+    const tp=tableProps[i], g=grp(t.group);
+    const served=g?W.tickets.filter(k=>k.group===g.id&&k.state==='served'):[];
+    tp.glasses.forEach((gl,s)=>gl.visible=!!g&&g.water&&s<g.size&&(g.state==='seated'||g.state==='eating'));
+    tp.plates.forEach((d,s)=>{
+      if(t.state==='dirty' && s<Math.min(4,t.dishes||2)){ d.visible=true; setDish(d,null,'dirty'); }
+      else if(g && s<served.length && (g.state==='seated'||g.state==='eating')){ d.visible=true; setDish(d,served[s].name,'full'); }
+      else d.visible=false;
+    });
+  });
+  // 店長まわり：輪・矢印・道しるべ・字幕
   const m=W.mgr;
-  if(camMode==='follow' && m){ camPos.lerp(tmpV.set(m.x, 14.5, m.z+9.5),0.15); camLook.lerp(tmpV.set(m.x,0,m.z-0.2),0.15); }
-  else { const t=Math.tan(camera.fov*Math.PI/360), d=Math.max(13/(t*camera.aspect), 9.8/t); camPos.lerp(tmpV.set(0,d*0.93,d*0.36+0.3),0.15); camLook.lerp(tmpV.set(0,0,0.3),0.15); }
+  let goal=null;
+  rings.forEach(r=>r.visible=false); arrow.visible=false; mgrRing.visible=false; mgrRingPip.visible=false;
+  if(m && S.phase==='work'){
+    const J=jobsAt(m).filter(j=>jobValid(m,j)&&!(j.kind==='rest'&&S.hp>=50));
+    const spots=[]; J.forEach(j=>{ if(!spots.some(s=>Math.hypot(s.x-j.at.x,s.z-j.at.z)<0.5)) spots.push({x:j.at.x,z:j.at.z,kind:j.kind}); });
+    const gg=guideGoal(m); goal=gg;
+    const pulse=1+0.12*Math.sin(tt*6);
+    spots.forEach((s,i)=>{ const r=ringAt(i); r.visible=true; const hot=bestJob&&Math.hypot(bestJob.at.x-s.x,bestJob.at.z-s.z)<0.5; const isGoal=gg&&Math.hypot(gg.j.at.x-s.x,gg.j.at.z-s.z)<0.5;
+      r.position.set(s.x,0.02,s.z); r.scale.setScalar(hot||isGoal?1.25*pulse:0.85); r.material.color.setHex(s.kind==='apologize'?0xff4b3a:0xffd400); r.material.opacity=hot||isGoal?0.95:0.55; });
+    if(gg && !m.act){ arrow.visible=true; arrow.position.set(gg.j.at.x,2.0+0.18*Math.sin(tt*4),gg.j.at.z); arrow.children[0].material.color.setHex(gg.j.kind==='apologize'?0xff4b3a:0xffd400); }
+    trailT-=dt; if(trailT<=0){ trailT=0.2; drawTrail(m, gg&&!m.act?gg.j.at:null); }
+    mgrRing.visible=true; mgrRing.position.set(m.x,0.015,m.z);
+    mgrRingPip.visible=true; mgrRingPip.position.set(m.x,0.06,m.z);
+  } else trail.count=0;
+  // カメラ
+  if(cam.mode==='follow' && m){ cam.tx+=(m.x-cam.tx)*Math.min(1,dt*8); cam.tz+=(m.z-cam.tz)*Math.min(1,dt*8); }
+  const t0=Math.tan(camera.fov*Math.PI/360);
+  const d = cam.mode==='all' ? Math.max(13.5/(t0*camera.aspect), 9.5/t0)*1.12 : cam.dist;
+  const yaw = cam.mode==='all'?0:cam.yaw, pitch=cam.mode==='all'?1.2:cam.pitch;
+  const cx=cam.mode==='all'?0:cam.tx, cz=cam.mode==='all'?-0.6:cam.tz;
+  tmpV.set(cx+Math.sin(yaw)*Math.cos(pitch)*d, Math.sin(pitch)*d, cz+Math.cos(yaw)*Math.cos(pitch)*d);
+  camPos.lerp(tmpV,Math.min(1,dt*6)); camLook.lerp(tmpV.set(cx,0.6,cz),Math.min(1,dt*6));
   camera.position.copy(camPos); camera.lookAt(camLook);
+  sun.position.set(cx-7,18,cz+9); sun.target.position.set(cx,0,cz); sun.target.updateMatrixWorld();
+  renderer.setViewport(0,0,view.clientWidth,view.clientHeight);
   renderer.render(scene,camera);
+  // 全体の小窓（左上）：店のどこにいるか。人は色の点で出す
+  const pip=$('pip');
+  if(m && S.phase==='work' && cam.mode==='follow'){
+    const Wv=view.clientWidth, Hv=view.clientHeight, pw=Math.round(Math.min(190,Wv*0.36)), ph=Math.round(pw*0.68);
+    const top=$('nowCap').hidden?8:$('nowCap').offsetTop+$('nowCap').offsetHeight+6, left=8;
+    pip.hidden=false; pip.style.cssText=`left:${left}px;top:${top}px;width:${pw}px;height:${ph}px`;
+    const asp=pw/ph, hw=Math.max(12.8,8.6*asp); pipCam.left=-hw; pipCam.right=hw; pipCam.top=hw/asp; pipCam.bottom=-hw/asp; pipCam.updateProjectionMatrix();
+    for(const v of views.values()) v.p.root.visible=false;
+    trail.visible=false; mgrRing.visible=false;
+    renderer.setScissorTest(true); renderer.setScissor(left,Hv-top-ph,pw,ph); renderer.setViewport(left,Hv-top-ph,pw,ph);
+    renderer.render(scene,pipCam);
+    renderer.setScissorTest(false); renderer.setViewport(0,0,Wv,Hv);
+    for(const v of views.values()) v.p.root.visible=true;
+    trail.visible=true;
+  } else pip.hidden=true;
+  // 字幕「いま：〜」
+  const cap=$('nowCap');
+  if(m && S.phase==='work'){
+    let main, sub='', bar=-1;
+    if(m.act){ const j=m.act.job; main=`いま：${j.label}`; bar=Math.min(1,m.act.t/m.act.dur); sub= j.kind==='rest'?'歩くと休憩をやめる':j.kind==='office'?'歩くと中断。少しずつ減っていく':'歩くと中断'; }
+    else if(m.carry){ main=`いま：${m.carry.name}${m.carry.table?`（${m.carry.table}番卓）`:''}を持っている`; sub=goal?`→ ${goal.why}（黄色い矢印）`:''; }
+    else if(goal){ main=`つぎ：${goal.why}`; sub='黄色い点をたどって、矢印の輪へ'; }
+    else { main='いま：手ぶら'; sub='黄色い輪のところへ行くと仕事ができる'; }
+    const sig=main+'|'+sub;
+    if(sig!==capSig){ capSig=sig; $('capMain').textContent=main; $('capSub').textContent=sub; $('capSub').hidden=!sub; cap.classList.toggle('alert',!!(goal&&goal.j.kind==='apologize')); }
+    $('capBar').parentNode.hidden=bar<0; if(bar>=0) $('capBar').style.width=Math.round(bar*100)+'%';
+    cap.hidden=false;
+  } else cap.hidden=true;
+  // 名札・吹き出し
   labelN=0;
-  W.agents.forEach(a=>{ if(a.kind==='staff') label(SID[a.sid].name+(a.act?'…':''),a.x,1.45,a.z,'n'); });
+  W.agents.forEach(a=>{ if(a.kind==='staff'){ const v=views.get(a.id); label(`<i style="background:${SID[a.sid].col}"></i>${SID[a.sid].name}`,v?v.x:a.x,1.85,v?v.z:a.z,'n'); } });
+  if(m) label('店長（あなた）',m.x,1.95,m.z,'me');
   W.tables.forEach((t,i)=>{
     const tb=TABLES[i], g=grp(t.group);
     let s=null, cls='';
@@ -1341,24 +1766,21 @@ function render3D(){
     else if(g && g.state==='seated' && !g.ordered && W.tgs>=g.readyAt){ s='📝注文'; cls='blu'; }
     else if(g && g.state==='seated' && g.ordered){ s=`🍽 ${g.served}/${g.items}`; cls= W.tgs-g.orderAt>700?'ylw':''; }
     else if(g && g.state==='eating'){ s='食事中'; cls='n'; }
-    label(`<small>${t.id}</small> `+(s||''), tb.x, 1.3, tb.z, s?cls:'n');
+    label(`<small>${t.id}</small> `+(s||''), tb.x, 1.5, tb.z, s?cls:'n');
   });
   W.grills.forEach((g,i)=>{
     if(!g.tk) return; const k=tk(g.tk);
-    if(W.tgs<g.done){ const p=(W.tgs-g.start)/(g.done-g.start); label(`${k.name}<span class="pb"><i style="width:${Math.round(p*100)}%"></i></span>`,GRILLS[i].x,1.4,GRILLS[i].z,''); }
-    else if(W.tgs<g.done+BURN) label(`できた！${k.name}`,GRILLS[i].x,1.4,GRILLS[i].z, W.tgs>g.done+BURN*0.6?'red':'grn');
-    else label('焦げた',GRILLS[i].x,1.4,GRILLS[i].z,'red');
+    if(W.tgs<g.done){ const p=(W.tgs-g.start)/(g.done-g.start); label(`${k.name}<span class="pb"><i style="width:${Math.round(p*100)}%"></i></span>`,GRILLS[i].x,1.6,GRILLS[i].z,''); }
+    else if(W.tgs<g.done+BURN) label(`できた！${k.name}`,GRILLS[i].x,1.6,GRILLS[i].z, W.tgs>g.done+BURN*0.6?'red':'grn');
+    else label('焦げた',GRILLS[i].x,1.6,GRILLS[i].z,'red');
   });
-  const wq=waitingGroups().length; if(wq) label(`入口 ${wq}組待ち`,P.wait.x,1.6,P.wait.z,wq>=2?'red':'ylw');
-  const rq=regGroups().length; if(rq) label(`会計 ${rq}組`,P.regC.x,1.6,P.regC.z,'ylw');
-  if(W.pass.length) label(`料理 ${W.pass.length}皿`,3,1.4,-3.5,'grn');
-  const q=W.tickets.filter(k=>k.state==='queued').length; if(q) label(`伝票 ${q}枚`,3,1.6,-6.2,q>=5?'red':'ylw');
-  if(W.dirty) label(`洗い物 ${W.dirty}枚`,-6,1.4,-7.4,W.dirty>14?'red':'ylw');
-  if(W.clean<6) label(`きれいな皿 ${W.clean}枚`,3,1.9,-3.5,'red');
+  const wq=waitingGroups().length; if(wq) label(`入口 ${wq}組待ち`,P.wait.x,2.0,P.wait.z,wq>=2?'red':'ylw');
+  const rq=regGroups().length; if(rq) label(`会計 ${rq}組`,P.regC.x,2.0,P.regC.z,'ylw');
+  if(W.pass.length) label(`料理 ${W.pass.length}皿`,3,1.5,-3.5,'grn');
+  const q=W.tickets.filter(k=>k.state==='queued').length; if(q) label(`伝票 ${q}枚`,3,2.0,-6.4,q>=5?'red':'ylw');
+  if(W.dirty) label(`洗い物 ${W.dirty}枚`,-6,1.6,-7.4,W.dirty>14?'red':'ylw');
+  if(W.clean<6) label(`きれいな皿 ${W.clean}枚`,6.5,1.7,-3.5,'red');
   for(let i=labelN;i<labelPool.length;i++) labelPool[i].style.display='none';
-  const pr=$('prog');
-  if(m && m.act){ pr.style.display='block'; $('progT').textContent=m.act.job.label; $('progB').style.width=Math.min(100,m.act.t/m.act.dur*100)+'%'; }
-  else pr.style.display='none';
   updateActBtn();
 }
 
@@ -1371,23 +1793,26 @@ function joyMove(e){
   if(d>max){ dx*=max/d; dy*=max/d; }
   joy.x=dx/max; joy.y=dy/max; knob.style.transform=`translate(${dx}px,${dy}px)`;
 }
-jEl.addEventListener('pointerdown',e=>{ joy.on=true; jEl.setPointerCapture(e.pointerId); joyMove(e); });
+jEl.addEventListener('pointerdown',e=>{ joy.on=true; jEl.setPointerCapture(e.pointerId); joyMove(e); e.stopPropagation(); });
 jEl.addEventListener('pointermove',e=>{ if(joy.on) joyMove(e); });
 const joyEnd=()=>{ joy.on=false; joy.x=joy.y=0; knob.style.transform=''; };
 jEl.addEventListener('pointerup',joyEnd); jEl.addEventListener('pointercancel',joyEnd);
-addEventListener('keydown',e=>{ keys[e.key.toLowerCase()]=true; if((e.key===' '||e.key==='Enter') && S.phase==='work' && !phoneOpen){ doBestJob(); e.preventDefault(); } });
+addEventListener('keydown',e=>{ keys[e.key.toLowerCase()]=true; if((e.key===' '||e.key==='Enter'||e.key.toLowerCase()==='e') && S.phase==='work' && !phoneOpen){ doBestJob(); e.preventDefault(); } });
 addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; });
 function mgrInput(dtReal){
   const m=W.mgr; if(!m) return;
-  let vx=joy.x, vz=joy.y;
-  if(keys['a']||keys['arrowleft']) vx-=1; if(keys['d']||keys['arrowright']) vx+=1;
-  if(keys['w']||keys['arrowup']) vz-=1; if(keys['s']||keys['arrowdown']) vz+=1;
-  const mag=Math.hypot(vx,vz);
+  let ix=joy.x, iy=joy.y;
+  if(keys['a']||keys['arrowleft']) ix-=1; if(keys['d']||keys['arrowright']) ix+=1;
+  if(keys['w']||keys['arrowup']) iy-=1; if(keys['s']||keys['arrowdown']) iy+=1;
+  const mag=Math.hypot(ix,iy);
   m.moving=false;
   if(mag>0.2){
     if(m.act) m.act=null;   // 歩くと、やっている仕事は中断
+    // スティックの上＝画面の奥（カメラの向き）に歩く
+    const yaw=cam.mode==='all'?0:cam.yaw, s=Math.sin(yaw), c=Math.cos(yaw);
+    const vx=(c*ix + s*iy)/mag, vz=(-s*ix + c*iy)/mag;
     const sp=4.5*(S.hp<20?0.6:S.hp<40?0.85:1)*Math.min(1,mag)*dtReal;
-    const nx=m.x+vx/mag*sp, nz=m.z+vz/mag*sp;
+    const nx=m.x+vx*sp, nz=m.z+vz*sp;
     if(walkable(nx,nz)){ m.x=nx; m.z=nz; } else if(walkable(nx,m.z)) m.x=nx; else if(walkable(m.x,nz)) m.z=nz;
     m.face=Math.atan2(vx,vz); m.moving=true;
   }
@@ -1397,19 +1822,21 @@ const MGR_ORDER=['apologize','cookTake','plate','serve','waterGive','order','sea
 function bestFor(m){ return jobsAt(m).filter(j=>near(m,j.at,1.3)).sort((a,b)=>MGR_ORDER.indexOf(a.kind)-MGR_ORDER.indexOf(b.kind)); }
 function updateActBtn(){
   const m=W&&W.mgr, b=$('actBtn');
-  $('carry').textContent = m&&m.carry ? '持っている：'+m.carry.name+(m.carry.table?`（${m.carry.table}番卓）`:'') : '手ぶら';
   if(!m || S.phase!=='work'){ b.disabled=true; b._k=''; return; }
   if(m.act){ const k='act'; if(b._k!==k){ b._k=k; b.disabled=true; b.innerHTML=`作業中…<small>歩くと中断</small>`; } bestJob=null; return; }
   const J=bestFor(m), V=J.filter(x=>jobValid(m,x)), j=V[0]||J[0];
   bestJob=V[0]||null;
   const key=j?(j.label+(bestJob?1:0)+V.length):'none';
   if(b._k===key) return; b._k=key;
-  if(!j){ b.disabled=true; b.innerHTML='近づくと<br>仕事ができる'; return; }
-  b.disabled=!bestJob; b.innerHTML=j.label+(V.length>1?'<small>他にもできる仕事あり</small>':'');
+  if(!j){ b.disabled=true; b.innerHTML='黄色い輪へ<br>行くと仕事が<br>できる'; return; }
+  b.disabled=!bestJob; b.innerHTML=j.label+(V.length>1?'<small>他にもできる仕事あり</small>':'<small>（E / スペース）</small>');
 }
 function doBestJob(){ const m=W&&W.mgr; if(!m || m.act || !bestJob || !jobValid(m,bestJob)) return; startAct(m,bestJob); $('actBtn')._k=''; }
 $('actBtn').onclick=doBestJob;
-$('camBtn').onclick=()=>{ camMode=camMode==='follow'?'all':'follow'; $('camBtn').textContent=camMode==='follow'?'全体を見る':'店長を見る'; };
+const setCamMode=md=>{ cam.mode=md; $('camBtn').textContent=md==='follow'?'全体を見る':'店長を見る'; };
+$('camBtn').onclick=()=>setCamMode(cam.mode==='follow'?'all':'follow');
+$('camReset').onclick=()=>{ cam.yaw=0; cam.pitch=1.0; cam.dist=11.5; setCamMode('follow'); };
+$('pip').onclick=()=>setCamMode('all');
 
 /* ================= 画面の更新 ================= */
 function renderTop(){
@@ -1572,7 +1999,7 @@ $('shiftBtn').onclick=()=>{
   $('shClose').onclick=()=>{ hideCard(); pauseSim(false); };
 };
 Object.assign(window,{openPhone,sleepNow,startDay,offNext,offIgnoreBoss,restart,loadGame,newGame,closePhone,offEnd});
-Object.defineProperty(window,"G",{get:()=>({goto,moveAlong,near,MGR_ORDER,S,W,simStep,jobsAt,jobValid,startAct,leaveWork,bestFor,ACT,chat,callState,paused,mgrInput,findPath,walkable,gameOver,weekEnd})});
+Object.defineProperty(window,"G",{get:()=>({goto,moveAlong,near,MGR_ORDER,S,W,simStep,jobsAt,jobValid,startAct,leaveWork,bestFor,ACT,chat,callState,paused,mgrInput,findPath,walkable,gameOver,weekEnd,renderer})});
 resize();
 camera.position.set(0,30,12); camera.lookAt(0,0,0);
 titleCard(); renderAll();
