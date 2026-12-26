@@ -11,7 +11,7 @@
 | https://pepefukuoka-hub.github.io/stem-ai/ | 古い住所。上へ自動で移す(消さない) |
 | https://pepefukuoka-hub.github.io/video-audio/ | 古い住所。上へ自動で移す(消さない) |
 | https://pepefukuoka-hub.github.io/private/notes/ | 手書きノート（元は notes-app- リポジトリ。ノートは利用者の端末の中に保存されるので、住所を変えると、ホーム画面のアイコンが使えなくなる） |
-| https://pepefukuoka-hub.github.io/work/hatsudenki-sim/ （と outdoor.html・assets/） | 空港設備シミュレータ。2026-11-20 に公開を終了したが、2026-12-12 に利用者の判断で元のまま公開を再開（委託先の施設の情報を含むことは了承済み） |
+| https://pepefukuoka-hub.github.io/work/hatsudenki-sim/ （と airfield.html・outdoor.html・assets/） | 空港設備シミュレータ。2026-11-20 に公開を終了したが、2026-12-12 に利用者の判断で元のまま公開を再開（委託先の施設の情報を含むことは了承済み。実際の地形で作った場内 airfield.html は 2026-12-26 に了承） |
 | https://pepefukuoka-hub.github.io/ , /private/ , /work/ | ハブ |
 
 ## 決まり
